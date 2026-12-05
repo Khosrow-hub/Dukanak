@@ -13,7 +13,19 @@ export const translations = {
     'page.login': 'وارد شوید',
     'page.register': 'ثبت نام',
     'page.storefront': 'صفحه فروشگاه',
-    'page.checkout': 'تکمیل سفارش'
+    'page.checkout': 'تکمیل سفارش',
+    'auth.email': 'ایمیل',
+    'auth.password': 'رمز عبور',
+    'auth.shopName': 'نام فروشگاه',
+    'auth.login': 'وارد شوید',
+    'auth.register': 'ثبت نام',
+    'auth.logout': 'خروج',
+    'auth.loading': 'در حال پردازش',
+    'auth.noAccount': 'حساب کاربری ندارید؟',
+    'auth.hasAccount': 'قبلا ثبت نام کرده اید؟',
+    'auth.error': 'خطا در اتصال',
+    'lang.dr': 'دری',
+    'lang.ps': 'پښتو'
   },
   ps: {
     'common.brand': 'Dukanak',
@@ -29,7 +41,19 @@ export const translations = {
     'page.login': 'ننوتل',
     'page.register': 'نوم لیکنه',
     'page.storefront': 'د پلورنځي پاڼه',
-    'page.checkout': 'د سفارش بشپړول'
+    'page.checkout': 'د سفارش بشپړول',
+    'auth.email': 'بریښنالیک',
+    'auth.password': 'پټنوم',
+    'auth.shopName': 'د پلورنځي نوم',
+    'auth.login': 'ننوتل',
+    'auth.register': 'نوم لیکنه',
+    'auth.logout': 'وتل',
+    'auth.loading': 'منتظر اوسئ',
+    'auth.noAccount': 'حساب نلرئ؟',
+    'auth.hasAccount': 'مخکې نوم لیکنه کړې؟',
+    'auth.error': 'د نښلولو تېروتنه',
+    'lang.dr': 'دری',
+    'lang.ps': 'پښتو'
   }
 }
 
