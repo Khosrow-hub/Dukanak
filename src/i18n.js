@@ -25,7 +25,17 @@ export const translations = {
     'auth.hasAccount': 'قبلا ثبت نام کرده اید؟',
     'auth.error': 'خطا در اتصال',
     'lang.dr': 'دری',
-    'lang.ps': 'پښتو'
+    'lang.ps': 'پښتو',
+    'settings.description': 'توضیحات فروشگاه',
+    'settings.city': 'شهر',
+    'settings.whatsapp': 'شماره واتس اپ',
+    'settings.wallet': 'شماره کیف پول',
+    'settings.save': 'ذخیره تغییرات',
+    'settings.success': 'تنظیمات با موفقیت ذخیره شد',
+    'settings.updateError': 'خطا در ذخیره تنظیمات',
+    'settings.placeholderDesc': 'فروشگاه شما چه می فروشد؟',
+    'settings.placeholderCity': 'مثلا کابل',
+    'settings.placeholderPhone': '0700000000'
   },
   ps: {
     'common.brand': 'Dukanak',
@@ -53,7 +63,17 @@ export const translations = {
     'auth.hasAccount': 'مخکې نوم لیکنه کړې؟',
     'auth.error': 'د نښلولو تېروتنه',
     'lang.dr': 'دری',
-    'lang.ps': 'پښتو'
+    'lang.ps': 'پښتو',
+    'settings.description': 'د پلورنځي تفصیل',
+    'settings.city': 'ښار',
+    'settings.whatsapp': 'د واټس اپ شمېره',
+    'settings.wallet': 'د کیف پیسې شمېره',
+    'settings.save': 'بدلونونه خوندي کول',
+    'settings.success': 'تنظیمات په بریالیتوب سره خوندي شول',
+    'settings.updateError': 'د تنظیماتو په خوندي کولو کې تېروتنه',
+    'settings.placeholderDesc': 'ستاسو پلورنځی څه پلوري؟',
+    'settings.placeholderCity': 'لکه کابل',
+    'settings.placeholderPhone': '0700000000'
   }
 }
 
