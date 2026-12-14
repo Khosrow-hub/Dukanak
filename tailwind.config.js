@@ -1,18 +1,19 @@
+
+/** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{js,jsx}'],
-  darkMode: 'class',
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
   theme: {
     extend: {
       colors: {
-        mint: '#E0F8C7',
-        leaf: '#B7D894',
-        slate: '#36415A',
-        navy: '#202734'
-      },
-      fontFamily: {
-        sans: ['Vazirmatn', 'Tahoma', 'Segoe UI', 'system-ui', 'sans-serif']
+        'lime-pale': '#E0F8C7',
+        'lime-soft': '#B7D894',
+        'slate-mid': '#36415A',
+        'ink-dark': '#202734',
       }
-    }
+    },
   },
-  plugins: []
+  plugins: [],
 }
