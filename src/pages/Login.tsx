@@ -19,7 +19,8 @@ export default function Login() {
     setLoading(true)
     setError('')
 
-    const syntheticEmail = `${phone.trim()}@dukanak.local`
+    const cleanPhone = phone.trim().replace(/[^0-9]/g, '')
+    const syntheticEmail = `${cleanPhone}@dukanak.app`
 
     const { data, error: authError } = await supabase.auth.signInWithPassword({
       email: syntheticEmail,
@@ -42,7 +43,7 @@ export default function Login() {
   return (
     <div className="max-w-md mx-auto mt-10 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10">
       <h2 className="text-2xl font-bold mb-6 text-center">Login to Dukanak</h2>
-      
+
       {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
 
       <form onSubmit={handleLogin} className="flex flex-col gap-4">
