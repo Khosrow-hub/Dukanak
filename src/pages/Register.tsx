@@ -1,49 +1,46 @@
-
+// src/pages/Register.tsx
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { useShopStore } from '../store/useShopStore'
 import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
 
-export default function Login() {
+export default function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
-  const fetchShop = useShopStore((state) => state.fetchShop)
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError('')
 
-    const { data, error: authError } = await supabase.auth.signInWithPassword({
+    const { data, error: authError } = await supabase.auth.signUp({
       email: email.trim(),
       password
     })
 
     if (authError) {
-      setError('Email or password is incorrect')
+      setError(authError.message)
       setLoading(false)
       return
     }
 
     if (data.user) {
-      await fetchShop(data.user.id)
-      navigate('/dashboard')
+      navigate('/settings')
     }
     setLoading(false)
   }
 
   return (
     <div className="max-w-md mx-auto mt-10 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10">
-      <h2 className="text-2xl font-bold mb-6 text-center">Login to Dukanak</h2>
+      <h2 className="text-2xl font-bold mb-6 text-center">Create your shop</h2>
 
       {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
 
-      <form onSubmit={handleLogin} className="flex flex-col gap-4">
+      <form onSubmit={handleRegister} className="flex flex-col gap-4">
         <Input
           label="Email"
           type="email"
@@ -55,18 +52,18 @@ export default function Login() {
         <Input
           label="Password"
           type="password"
-          placeholder="Your password"
+          placeholder="Create a password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
         <Button type="submit" disabled={loading}>
-          {loading ? 'Logging in...' : 'Login'}
+          {loading ? 'Creating account...' : 'Register'}
         </Button>
       </form>
 
       <p className="text-center mt-4 text-sm">
-        Do not have an account? <Link to="/register" className="text-lime-soft font-bold">Register here</Link>
+        Already have an account? <Link to="/login" className="text-lime-soft font-bold">Login here</Link>
       </p>
     </div>
   )
