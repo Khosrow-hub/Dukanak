@@ -5,17 +5,15 @@ import { supabase } from './lib/supabase'
 import { useShopStore } from './store/useShopStore'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import ShopSettings from './pages/ShopSettings'
 
-// We will build these later
 const Dashboard = () => <div>Dashboard placeholder</div>
-const ShopSettings = () => <div>Shop Settings placeholder</div>
 
 function AppRoutes() {
-  const { shop, isLoading, setShop, clearShop, fetchShop } = useShopStore()
+  const { shop, isLoading, clearShop, fetchShop } = useShopStore()
   const navigate = useNavigate()
 
   useEffect(() => {
-    // Check active sessions and sets the user
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         fetchShop(session.user.id)
@@ -24,7 +22,6 @@ function AppRoutes() {
       }
     })
 
-    // Listen for changes on auth state (logged in, signed out, etc.)
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
         fetchShop(session.user.id)
@@ -44,11 +41,8 @@ function AppRoutes() {
     <Routes>
       <Route path="/login" element={!shop ? <Login /> : <Navigate to="/dashboard" />} />
       <Route path="/register" element={!shop ? <Register /> : <Navigate to="/dashboard" />} />
-      
-      {/* Protected Routes */}
-      <Route path="/dashboard" element={shop ? <Dashboard /> : <Navigate to="/login" />} />
-      <Route path="/settings" element={shop || supabase.auth.getSession() ? <ShopSettings /> : <Navigate to="/login" />} />
-      
+      <Route path="/settings" element={<ShopSettings />} />
+      <Route path="/dashboard" element={shop ? <Dashboard /> : <Navigate to="/settings" />} />
       <Route path="/" element={<Navigate to="/login" />} />
       <Route path="*" element={<Navigate to="/login" />} />
     </Routes>

@@ -1,0 +1,165 @@
+
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import { useShopStore } from '../store/useShopStore'
+import { Input } from '../components/ui/Input'
+import { Button } from '../components/ui/Button'
+
+function makeSlug(name: string) {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+export default function ShopSettings() {
+  const navigate = useNavigate()
+  const { shop, fetchShop } = useShopStore()
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const [shopName, setShopName] = useState('')
+  const [shopNameLocal, setShopNameLocal] = useState('')
+  const [city, setCity] = useState('')
+  const [description, setDescription] = useState('')
+  const [whatsappNumber, setWhatsappNumber] = useState('')
+  const [walletNumber, setWalletNumber] = useState('')
+  const [slug, setSlug] = useState('')
+
+  useEffect(() => {
+    if (shop) {
+      setShopName(shop.shop_name || '')
+      setShopNameLocal(shop.shop_name_local || '')
+      setCity(shop.city || '')
+      setDescription(shop.description || '')
+      setWhatsappNumber(shop.whatsapp_number || '')
+      setWalletNumber(shop.wallet_number || '')
+      setSlug(shop.slug || '')
+    }
+  }, [shop])
+
+  const handleNameBlur = () => {
+    if (!slug && shopName) {
+      setSlug(makeSlug(shopName))
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+
+    const cleanSlug = slug.trim().toLowerCase()
+    if (!/^[a-z0-9-]+$/.test(cleanSlug)) {
+      setError('Slug can only contain lowercase letters, numbers and hyphens')
+      setLoading(false)
+      return
+    }
+
+    const { data: userData } = await supabase.auth.getUser()
+    if (!userData.user) {
+      setError('You are not logged in')
+      setLoading(false)
+      return
+    }
+
+    const payload = {
+      owner_id: userData.user.id,
+      slug: cleanSlug,
+      shop_name: shopName.trim(),
+      shop_name_local: shopNameLocal.trim(),
+      description: description.trim() || null,
+      city: city.trim(),
+      whatsapp_number: whatsappNumber.trim(),
+      wallet_number: walletNumber.trim() || null
+    }
+
+    if (shop) {
+      const { error: updateError } = await supabase
+        .from('shops')
+        .update(payload)
+        .eq('id', shop.id)
+
+      if (updateError) {
+        setError(updateError.message)
+        setLoading(false)
+        return
+      }
+    } else {
+      const { error: insertError } = await supabase
+        .from('shops')
+        .insert(payload)
+
+      if (insertError) {
+        setError(insertError.message)
+        setLoading(false)
+        return
+      }
+    }
+
+    await fetchShop(userData.user.id)
+    navigate('/dashboard')
+    setLoading(false)
+  }
+
+  return (
+    <div className="max-w-md mx-auto mt-6 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10">
+      <h2 className="text-2xl font-bold mb-6 text-center">Shop Settings</h2>
+
+      {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <Input
+          label="Shop Name"
+          value={shopName}
+          onChange={(e) => setShopName(e.target.value)}
+          onBlur={handleNameBlur}
+          required
+        />
+        <Input
+          label="Local Name (Dari or Pashto)"
+          value={shopNameLocal}
+          onChange={(e) => setShopNameLocal(e.target.value)}
+          required
+        />
+        <Input
+          label="City"
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
+          required
+        />
+        <Input
+          label="Description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
+        <Input
+          label="WhatsApp Number"
+          type="tel"
+          value={whatsappNumber}
+          onChange={(e) => setWhatsappNumber(e.target.value)}
+          required
+        />
+        <Input
+          label="Wallet Number"
+          value={walletNumber}
+          onChange={(e) => setWalletNumber(e.target.value)}
+        />
+        <Input
+          label="Shop Link Slug"
+          value={slug}
+          onChange={(e) => setSlug(e.target.value)}
+          required
+        />
+        <p className="text-xs opacity-60">
+          Your shop link will be /shop/{slug || 'your-shop'}
+        </p>
+        <Button type="submit" disabled={loading}>
+          {loading ? 'Saving...' : shop ? 'Update Shop' : 'Create Shop'}
+        </Button>
+      </form>
+    </div>
+  )
+}
