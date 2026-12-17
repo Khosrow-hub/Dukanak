@@ -1,0 +1,224 @@
+// src/pages/Products.tsx
+import { useEffect, useState } from 'react'
+import imageCompression from 'browser-image-compression'
+import { supabase } from '../lib/supabase'
+import { useShopStore } from '../store/useShopStore'
+import { Input } from '../components/ui/Input'
+import { Button } from '../components/ui/Button'
+
+interface Product {
+  id: string
+  shop_id: string
+  name: string
+  description: string | null
+  price_afn: number
+  image_url: string | null
+  category: string | null
+  in_stock: boolean
+}
+
+export default function Products() {
+  const { shop } = useShopStore()
+  const [products, setProducts] = useState<Product[]>([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [price, setPrice] = useState('')
+  const [category, setCategory] = useState('')
+  const [inStock, setInStock] = useState(true)
+  const [imageFile, setImageFile] = useState<File | null>(null)
+
+  const loadProducts = async () => {
+    if (!shop) return
+    setLoading(true)
+    const { data, error: loadError } = await supabase
+      .from('products')
+      .select('*')
+      .eq('shop_id', shop.id)
+      .order('created_at', { ascending: false })
+
+    if (loadError) {
+      setError(loadError.message)
+    } else {
+      setProducts(data || [])
+    }
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    loadProducts()
+  }, [shop])
+
+  const resetForm = () => {
+    setEditingId(null)
+    setName('')
+    setDescription('')
+    setPrice('')
+    setCategory('')
+    setInStock(true)
+    setImageFile(null)
+  }
+
+  const startEdit = (p: Product) => {
+    setEditingId(p.id)
+    setName(p.name)
+    setDescription(p.description || '')
+    setPrice(String(p.price_afn))
+    setCategory(p.category || '')
+    setInStock(p.in_stock)
+    setImageFile(null)
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!shop) return
+    setSaving(true)
+    setError('')
+
+    let imageUrl: string | null = null
+
+    if (editingId) {
+      const existing = products.find((p) => p.id === editingId)
+      imageUrl = existing?.image_url || null
+    }
+
+    if (imageFile) {
+      const compressed = await imageCompression(imageFile, {
+        maxSizeMB: 0.2,
+        maxWidthOrHeight: 1000,
+        useWebWorker: true
+      })
+      const filePath = `${shop.id}/${Date.now()}.jpg`
+      const { error: uploadError } = await supabase.storage
+        .from('product_images')
+        .upload(filePath, compressed)
+
+      if (uploadError) {
+        setError(uploadError.message)
+        setSaving(false)
+        return
+      }
+      const { data: urlData } = supabase.storage
+        .from('product_images')
+        .getPublicUrl(filePath)
+      imageUrl = urlData.publicUrl
+    }
+
+    const payload = {
+      shop_id: shop.id,
+      name: name.trim(),
+      description: description.trim() || null,
+      price_afn: Number(price),
+      image_url: imageUrl,
+      category: category.trim() || null,
+      in_stock: inStock
+    }
+
+    if (editingId) {
+      const { error: updateError } = await supabase
+        .from('products')
+        .update(payload)
+        .eq('id', editingId)
+      if (updateError) {
+        setError(updateError.message)
+        setSaving(false)
+        return
+      }
+    } else {
+      const { error: insertError } = await supabase
+        .from('products')
+        .insert(payload)
+      if (insertError) {
+        setError(insertError.message)
+        setSaving(false)
+        return
+      }
+    }
+
+    resetForm()
+    await loadProducts()
+    setSaving(false)
+  }
+
+  const handleDelete = async (id: string) => {
+    const { error: deleteError } = await supabase
+      .from('products')
+      .delete()
+      .eq('id', id)
+    if (deleteError) {
+      setError(deleteError.message)
+    } else {
+      await loadProducts()
+    }
+  }
+
+  return (
+    <div className="max-w-md mx-auto mt-6 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10">
+      <h2 className="text-2xl font-bold mb-4 text-center">Products</h2>
+
+      {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 mb-8 border-b pb-6">
+        <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} required />
+        <Input label="Price AFN" type="number" value={price} onChange={(e) => setPrice(e.target.value)} required />
+        <Input label="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
+        <Input label="Category" value={category} onChange={(e) => setCategory(e.target.value)} />
+
+        <div className="flex items-center gap-2">
+          <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} id="instock" />
+          <label htmlFor="instock" className="text-sm">In Stock</label>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label className="text-sm font-medium">Photo</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+            className="text-sm"
+          />
+        </div>
+
+        <Button type="submit" disabled={saving}>
+          {saving ? 'Saving...' : editingId ? 'Update Product' : 'Add Product'}
+        </Button>
+        {editingId && (
+          <Button type="button" variant="secondary" onClick={resetForm}>
+            Cancel Edit
+          </Button>
+        )}
+      </form>
+
+      <h3 className="text-lg font-bold mb-3">Your Products ({products.length})</h3>
+      {loading ? (
+        <p>Loading...</p>
+      ) : products.length === 0 ? (
+        <p className="text-sm opacity-60">No products yet.</p>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {products.map((p) => (
+            <div key={p.id} className="border border-slate-mid/10 rounded-lg p-3 flex gap-3 items-start">
+              {p.image_url && (
+                <img src={p.image_url} alt={p.name} className="w-16 h-16 object-cover rounded" />
+              )}
+              <div className="flex-1">
+                <p className="font-bold">{p.name}</p>
+                <p className="text-sm">{p.price_afn} AFN</p>
+                {p.category && <p className="text-xs opacity-60">{p.category}</p>}
+                {!p.in_stock && <p className="text-xs text-red-600">Out of stock</p>}
+              </div>
+              <div className="flex flex-col gap-1">
+                <button onClick={() => startEdit(p)} className="text-xs text-lime-soft font-bold">Edit</button>
+                <button onClick={() => handleDelete(p.id)} className="text-xs text-red-600">Delete</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

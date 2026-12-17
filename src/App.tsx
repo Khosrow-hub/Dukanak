@@ -1,17 +1,17 @@
 
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import { useShopStore } from './store/useShopStore'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import ShopSettings from './pages/ShopSettings'
+import Products from './pages/Products'
 
 const Dashboard = () => <div>Dashboard placeholder</div>
 
 function AppRoutes() {
   const { shop, isLoading, clearShop, fetchShop } = useShopStore()
-  const navigate = useNavigate()
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -42,6 +42,7 @@ function AppRoutes() {
       <Route path="/login" element={!shop ? <Login /> : <Navigate to="/dashboard" />} />
       <Route path="/register" element={!shop ? <Register /> : <Navigate to="/dashboard" />} />
       <Route path="/settings" element={<ShopSettings />} />
+      <Route path="/products" element={shop ? <Products /> : <Navigate to="/settings" />} />
       <Route path="/dashboard" element={shop ? <Dashboard /> : <Navigate to="/settings" />} />
       <Route path="/" element={<Navigate to="/login" />} />
       <Route path="*" element={<Navigate to="/login" />} />
@@ -50,11 +51,20 @@ function AppRoutes() {
 }
 
 export default function App() {
+  const { shop } = useShopStore()
+
   return (
     <BrowserRouter>
       <div className="min-h-screen flex flex-col">
-        <header className="bg-slate-mid text-lime-pale p-4 rounded-b-xl shadow-md">
+        <header className="bg-slate-mid text-lime-pale p-4 rounded-b-xl shadow-md flex items-center justify-between">
           <h1 className="text-xl font-bold">Dukanak</h1>
+          {shop && (
+            <nav className="flex gap-4 text-sm">
+              <Link to="/dashboard" className="hover:underline">Dashboard</Link>
+              <Link to="/products" className="hover:underline">Products</Link>
+              <Link to="/settings" className="hover:underline">Settings</Link>
+            </nav>
+          )}
         </header>
         <main className="flex-1 p-4">
           <AppRoutes />
