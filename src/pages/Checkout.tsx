@@ -19,7 +19,7 @@ interface Shop {
 export default function Checkout() {
   const { slug } = useParams()
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { items, totalPrice, clearCart } = useCartStore()
 
   const [shop, setShop] = useState<Shop | null>(null)
@@ -48,7 +48,7 @@ export default function Checkout() {
     e.preventDefault()
     if (!shop) return
     if (items.length === 0) {
-      setError('Your cart is empty')
+      setError(t('empty_cart'))
       return
     }
     setSaving(true)
@@ -82,19 +82,19 @@ export default function Checkout() {
       (i) => `${i.name} x${i.quantity} = ${i.price * i.quantity} AFN`
     )
     const message = [
-      `Order ${String(orderId).slice(0, 8)}`,
-      `Shop: ${shop.shop_name_local || shop.shop_name}`,
-      `Name: ${buyerName}`,
-      `Phone: ${buyerPhone}`,
-      `City: ${city}`,
-      `Address: ${address}`,
-      notes ? `Notes: ${notes}` : '',
-      `Payment: ${paymentMethod === 'cash' ? 'Cash on delivery' : 'Wallet transfer'}`,
+      `${t('order_number')} ${String(orderId).slice(0, 8)}`,
+      `${t('shop')}: ${shop.shop_name_local || shop.shop_name}`,
+      `${t('name')}: ${buyerName}`,
+      `${t('phone')}: ${buyerPhone}`,
+      `${t('city')}: ${city}`,
+      `${t('address')}: ${address}`,
+      notes ? `${t('notes')}: ${notes}` : '',
+      `${t('payment')}: ${paymentMethod === 'cash' ? t('cash_on_delivery') : t('wallet_transfer')}`,
       '',
-      'Items:',
+      `${t('products')}:`,
       ...lines,
       '',
-      `Total: ${totalPrice()} AFN`
+      `${t('total')}: ${totalPrice()} ${t('afn')}`
     ]
       .filter(Boolean)
       .join('\n')
@@ -112,26 +112,28 @@ export default function Checkout() {
     return <div className="min-h-screen flex items-center justify-center">Loading...</div>
   }
 
+  const isRtl = i18n.language !== 'en'
+
   return (
-    <div className="min-h-screen bg-lime-pale dark:bg-slate-mid">
+    <div className="min-h-screen bg-lime-pale dark:bg-slate-mid" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="max-w-md mx-auto p-4">
         <Link to={`/shop/${slug}/cart`} className="text-sm text-lime-soft font-bold">
           {t('back')}
         </Link>
 
-        <h1 className="text-xl font-bold my-4">Checkout</h1>
+        <h1 className="text-xl font-bold my-4">{t('checkout')}</h1>
 
         {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <Input label="Name" value={buyerName} onChange={(e) => setBuyerName(e.target.value)} required />
-          <Input label="Phone" type="tel" value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} required />
-          <Input label="City" value={city} onChange={(e) => setCity(e.target.value)} required />
-          <Input label="Address" value={address} onChange={(e) => setAddress(e.target.value)} required />
-          <Input label="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <Input label={t('name')} value={buyerName} onChange={(e) => setBuyerName(e.target.value)} required />
+          <Input label={t('phone')} type="tel" value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} required />
+          <Input label={t('city')} value={city} onChange={(e) => setCity(e.target.value)} required />
+          <Input label={t('address')} value={address} onChange={(e) => setAddress(e.target.value)} required />
+          <Input label={t('notes')} value={notes} onChange={(e) => setNotes(e.target.value)} />
 
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium">Payment</label>
+            <label className="text-sm font-medium">{t('payment')}</label>
             <div className="flex items-center gap-2">
               <input
                 type="radio"
@@ -140,7 +142,7 @@ export default function Checkout() {
                 checked={paymentMethod === 'cash'}
                 onChange={() => setPaymentMethod('cash')}
               />
-              <label htmlFor="cash" className="text-sm">Cash on delivery</label>
+              <label htmlFor="cash" className="text-sm">{t('cash_on_delivery')}</label>
             </div>
             <div className="flex items-center gap-2">
               <input
@@ -151,18 +153,18 @@ export default function Checkout() {
                 onChange={() => setPaymentMethod('wallet')}
               />
               <label htmlFor="wallet" className="text-sm">
-                Wallet transfer to: {shop.wallet_number || 'not set'}
+                {t('wallet_transfer')}: {shop.wallet_number || '-'}
               </label>
             </div>
           </div>
 
           <div className="flex justify-between items-center border-t pt-3">
-            <p className="font-bold">Total</p>
-            <p className="font-bold">{totalPrice()} AFN</p>
+            <p className="font-bold">{t('total')}</p>
+            <p className="font-bold">{totalPrice()} {t('afn')}</p>
           </div>
 
           <Button type="submit" disabled={saving}>
-            {saving ? 'Placing order...' : 'Place Order'}
+            {saving ? t('placing_order') : t('place_order')}
           </Button>
         </form>
       </div>

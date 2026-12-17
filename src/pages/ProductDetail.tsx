@@ -16,7 +16,7 @@ interface Product {
 
 export default function ProductDetail() {
   const { slug, id } = useParams()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [product, setProduct] = useState<Product | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -34,30 +34,32 @@ export default function ProductDetail() {
       if (loadError) {
         setError(loadError.message)
       } else if (!data) {
-        setError('Product not found')
+        setError(t('product_not_found'))
       } else {
         setProduct(data)
       }
       setLoading(false)
     }
     load()
-  }, [id])
+  }, [id, t])
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center">Loading...</div>
   }
 
+  const isRtl = i18n.language !== 'en'
+
   if (error || !product) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 text-center">
-        <p>{error || 'Product not found'}</p>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 text-center" dir={isRtl ? 'rtl' : 'ltr'}>
+        <p>{error || t('product_not_found')}</p>
         <Link to={`/shop/${slug}`} className="text-lime-soft font-bold">{t('back')}</Link>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-lime-pale dark:bg-slate-mid">
+    <div className="min-h-screen bg-lime-pale dark:bg-slate-mid" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="max-w-md mx-auto p-4">
         <Link to={`/shop/${slug}`} className="text-sm text-lime-soft font-bold">
           {t('back')}
@@ -68,7 +70,7 @@ export default function ProductDetail() {
             <img src={product.image_url} alt={product.name} className="w-full h-64 object-cover" />
           ) : (
             <div className="w-full h-64 bg-slate-mid/10 flex items-center justify-center text-xs opacity-50">
-              No image
+              {t('no_image')}
             </div>
           )}
 

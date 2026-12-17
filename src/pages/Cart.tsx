@@ -15,10 +15,10 @@ export default function Cart() {
           {t('back')}
         </Link>
 
-        <h1 className="text-xl font-bold my-4">Cart</h1>
+        <h1 className="text-xl font-bold my-4">{t('cart')}</h1>
 
         {items.length === 0 ? (
-          <p className="text-sm opacity-60">Your cart is empty</p>
+          <p className="text-sm opacity-60">{t('empty_cart')}</p>
         ) : (
           <>
             <div className="flex flex-col gap-3">
@@ -62,7 +62,7 @@ export default function Cart() {
             </div>
 
             <div className="mt-6 flex justify-between items-center">
-              <p className="font-bold">Total</p>
+              <p className="font-bold">{t('total')}</p>
               <p className="font-bold">{totalPrice()} {t('afn')}</p>
             </div>
 
@@ -70,7 +70,7 @@ export default function Cart() {
               to={`/shop/${slug}/checkout`}
               className="block mt-4 bg-lime-soft text-ink-dark rounded-lg py-2 text-center font-bold"
             >
-              Go to Checkout
+              {t('go_to_checkout')}
             </Link>
           </>
         )}

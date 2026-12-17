@@ -1,196 +1,166 @@
 
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
-import { useShopStore } from '../store/useShopStore'
-import { Input } from '../components/ui/Input'
-import { Button } from '../components/ui/Button'
+import LanguageToggle from '../components/LanguageToggle'
+import { useCartStore } from '../store/useCartStore'
 
-function makeSlug(name: string) {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+interface Shop {
+  id: string
+  slug: string
+  shop_name: string
+  shop_name_local: string
+  description: string | null
+  city: string
+  whatsapp_number: string
+  wallet_number: string | null
 }
 
-export default function ShopSettings() {
-  const navigate = useNavigate()
-  const { shop, fetchShop } = useShopStore()
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [copied, setCopied] = useState(false)
+interface Product {
+  id: string
+  name: string
+  description: string | null
+  price_afn: number
+  image_url: string | null
+  category: string | null
+  in_stock: boolean
+}
 
-  const [shopName, setShopName] = useState('')
-  const [shopNameLocal, setShopNameLocal] = useState('')
-  const [city, setCity] = useState('')
-  const [description, setDescription] = useState('')
-  const [whatsappNumber, setWhatsappNumber] = useState('')
-  const [walletNumber, setWalletNumber] = useState('')
-  const [slug, setSlug] = useState('')
+export default function Storefront() {
+  const { slug } = useParams()
+  const { t } = useTranslation()
+  const [shop, setShop] = useState<Shop | null>(null)
+  const [products, setProducts] = useState<Product[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const { addItem, totalItems } = useCartStore()
 
   useEffect(() => {
-    if (shop) {
-      setShopName(shop.shop_name || '')
-      setShopNameLocal(shop.shop_name_local || '')
-      setCity(shop.city || '')
-      setDescription(shop.description || '')
-      setWhatsappNumber(shop.whatsapp_number || '')
-      setWalletNumber(shop.wallet_number || '')
-      setSlug(shop.slug || '')
-    }
-  }, [shop])
+    const load = async () => {
+      setLoading(true)
+      setError('')
 
-  const handleNameBlur = () => {
-    if (!slug && shopName) {
-      setSlug(makeSlug(shopName))
-    }
-  }
-
-  const shopUrl = `${window.location.origin}/shop/${slug}`
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(shopUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setError('Could not copy the link')
-    }
-  }
-
-  const handleWhatsAppShare = () => {
-    const text = encodeURIComponent(`${shopNameLocal || shopName}\n${shopUrl}`)
-    window.open(`https://wa.me/?text=${text}`, '_blank')
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
-
-    const cleanSlug = slug.trim().toLowerCase()
-    if (!/^[a-z0-9-]+$/.test(cleanSlug)) {
-      setError('Slug can only contain lowercase letters, numbers and hyphens')
-      setLoading(false)
-      return
-    }
-
-    const { data: userData } = await supabase.auth.getUser()
-    if (!userData.user) {
-      setError('You are not logged in')
-      setLoading(false)
-      return
-    }
-
-    const payload = {
-      owner_id: userData.user.id,
-      slug: cleanSlug,
-      shop_name: shopName.trim(),
-      shop_name_local: shopNameLocal.trim(),
-      description: description.trim() || null,
-      city: city.trim(),
-      whatsapp_number: whatsappNumber.trim(),
-      wallet_number: walletNumber.trim() || null
-    }
-
-    if (shop) {
-      const { error: updateError } = await supabase
+      const { data: shopData, error: shopError } = await supabase
         .from('shops')
-        .update(payload)
-        .eq('id', shop.id)
+        .select('*')
+        .eq('slug', slug)
+        .maybeSingle()
 
-      if (updateError) {
-        setError(updateError.message)
+      if (shopError) {
+        setError('Query error: ' + shopError.message)
         setLoading(false)
         return
       }
-    } else {
-      const { error: insertError } = await supabase
-        .from('shops')
-        .insert(payload)
 
-      if (insertError) {
-        setError(insertError.message)
+      if (!shopData) {
+        setError('No shop found with slug: ' + slug)
         setLoading(false)
         return
       }
+
+      setShop(shopData)
+
+      const { data: productData, error: productError } = await supabase
+        .from('products')
+        .select('*')
+        .eq('shop_id', shopData.id)
+        .order('created_at', { ascending: false })
+
+      if (productError) {
+        setError('Product error: ' + productError.message)
+      } else {
+        setProducts(productData || [])
+      }
+      setLoading(false)
     }
 
-    await fetchShop(userData.user.id)
-    navigate('/dashboard')
-    setLoading(false)
+    load()
+  }, [slug])
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>
   }
+
+  if (error || !shop) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 text-center">
+        <p>{error || 'Shop not found'}</p>
+        <Link to="/login" className="text-lime-soft font-bold">{t('back')}</Link>
+      </div>
+    )
+  }
+
+  const count = totalItems()
 
   return (
-    <div className="max-w-md mx-auto mt-6 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10">
-      <h2 className="text-2xl font-bold mb-6 text-center">Shop Settings</h2>
+    <div className="min-h-screen bg-lime-pale dark:bg-slate-mid">
+      <div className="max-w-md mx-auto p-4">
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-xl font-bold">{shop.shop_name_local || shop.shop_name}</h1>
+          <div className="flex items-center gap-2">
+            <LanguageToggle />
+            <Link
+              to={`/shop/${shop.slug}/cart`}
+              className="text-xs bg-slate-mid text-lime-pale px-2 py-1 rounded"
+            >
+              {t('cart_label')} ({count})
+            </Link>
+          </div>
+        </div>
 
-      {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
+        {shop.description && (
+          <p className="text-sm opacity-80 mb-2">{shop.description}</p>
+        )}
+        <p className="text-sm opacity-60 mb-6">{t('city')}: {shop.city}</p>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input
-          label="Shop Name"
-          value={shopName}
-          onChange={(e) => setShopName(e.target.value)}
-          onBlur={handleNameBlur}
-          required
-        />
-        <Input
-          label="Local Name (Dari or Pashto)"
-          value={shopNameLocal}
-          onChange={(e) => setShopNameLocal(e.target.value)}
-          required
-        />
-        <Input
-          label="City"
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-          required
-        />
-        <Input
-          label="Description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <Input
-          label="WhatsApp Number"
-          type="tel"
-          value={whatsappNumber}
-          onChange={(e) => setWhatsappNumber(e.target.value)}
-          required
-        />
-        <Input
-          label="Wallet Number"
-          value={walletNumber}
-          onChange={(e) => setWalletNumber(e.target.value)}
-        />
-        <Input
-          label="Shop Link Slug"
-          value={slug}
-          onChange={(e) => setSlug(e.target.value)}
-          required
-        />
+        <h2 className="text-lg font-bold mb-3">{t('products')}</h2>
 
-        {slug && (
-          <div className="border border-slate-mid/10 rounded-lg p-3 flex flex-col gap-2">
-            <p className="text-xs opacity-60">Your shop link:</p>
-            <p className="text-sm break-all">{shopUrl}</p>
-            <div className="flex gap-2">
-              <Button type="button" variant="secondary" onClick={handleCopy}>
-                {copied ? 'Copied' : 'Copy Link'}
-              </Button>
-              <Button type="button" onClick={handleWhatsAppShare}>
-                Share on WhatsApp
-              </Button>
-            </div>
+        {products.length === 0 ? (
+          <p className="text-sm opacity-60">{t('no_products')}</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            {products.map((p) => (
+              <div
+                key={p.id}
+                className="bg-white dark:bg-ink-dark rounded-xl overflow-hidden border border-slate-mid/10"
+              >
+                <Link to={`/shop/${shop.slug}/product/${p.id}`}>
+                  {p.image_url ? (
+                    <img src={p.image_url} alt={p.name} className="w-full h-32 object-cover" />
+                  ) : (
+                    <div className="w-full h-32 bg-slate-mid/10 flex items-center justify-center text-xs opacity-50">
+                      No image
+                    </div>
+                  )}
+                </Link>
+                <div className="p-2">
+                  <p className="font-bold text-sm">{p.name}</p>
+                  <p className="text-xs">{p.price_afn} {t('afn')}</p>
+                  <p className="text-xs opacity-60 mb-2">
+                    {p.in_stock ? t('in_stock') : t('out_of_stock')}
+                  </p>
+                  <button
+                    disabled={!p.in_stock}
+                    onClick={() =>
+                      addItem(shop.slug, {
+                        productId: p.id,
+                        name: p.name,
+                        price: p.price_afn,
+                        quantity: 1,
+                        imageUrl: p.image_url
+                      })
+                    }
+                    className="w-full text-xs bg-lime-soft text-ink-dark rounded py-1 font-bold disabled:opacity-40"
+                  >
+                    {t('add_to_cart')}
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
-
-        <Button type="submit" disabled={loading}>
-          {loading ? 'Saving...' : shop ? 'Update Shop' : 'Create Shop'}
-        </Button>
-      </form>
+      </div>
     </div>
   )
 }
