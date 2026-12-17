@@ -19,6 +19,7 @@ export default function ShopSettings() {
   const { shop, fetchShop } = useShopStore()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
 
   const [shopName, setShopName] = useState('')
   const [shopNameLocal, setShopNameLocal] = useState('')
@@ -44,6 +45,23 @@ export default function ShopSettings() {
     if (!slug && shopName) {
       setSlug(makeSlug(shopName))
     }
+  }
+
+  const shopUrl = `${window.location.origin}/shop/${slug}`
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(shopUrl)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setError('Could not copy the link')
+    }
+  }
+
+  const handleWhatsAppShare = () => {
+    const text = encodeURIComponent(`${shopNameLocal || shopName}\n${shopUrl}`)
+    window.open(`https://wa.me/?text=${text}`, '_blank')
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -153,9 +171,22 @@ export default function ShopSettings() {
           onChange={(e) => setSlug(e.target.value)}
           required
         />
-        <p className="text-xs opacity-60">
-          Your shop link will be /shop/{slug || 'your-shop'}
-        </p>
+
+        {slug && (
+          <div className="border border-slate-mid/10 rounded-lg p-3 flex flex-col gap-2">
+            <p className="text-xs opacity-60">Your shop link:</p>
+            <p className="text-sm break-all">{shopUrl}</p>
+            <div className="flex gap-2">
+              <Button type="button" variant="secondary" onClick={handleCopy}>
+                {copied ? 'Copied' : 'Copy Link'}
+              </Button>
+              <Button type="button" onClick={handleWhatsAppShare}>
+                Share on WhatsApp
+              </Button>
+            </div>
+          </div>
+        )}
+
         <Button type="submit" disabled={loading}>
           {loading ? 'Saving...' : shop ? 'Update Shop' : 'Create Shop'}
         </Button>
