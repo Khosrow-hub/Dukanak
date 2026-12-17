@@ -1,0 +1,276 @@
+
+import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { useShopStore } from '../store/useShopStore'
+
+interface Order {
+  id: string
+  shop_id: string
+  buyer_name: string
+  buyer_phone: string
+  city: string
+  address: string
+  notes: string | null
+  payment_method: string
+  status: string
+  total: number
+  created_at: string
+}
+
+interface OrderItem {
+  id: string
+  order_id: string
+  product_name_snapshot: string
+  price_snapshot: number
+  quantity: number
+}
+
+export default function Dashboard() {
+  const { shop } = useShopStore()
+  const [orders, setOrders] = useState<Order[]>([])
+  const [itemsByOrder, setItemsByOrder] = useState<Record<string, OrderItem[]>>({})
+  const [productCount, setProductCount] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const load = async () => {
+    if (!shop) return
+    setLoading(true)
+    setError('')
+
+    const { count: pCount } = await supabase
+      .from('products')
+      .select('*', { count: 'exact', head: true })
+      .eq('shop_id', shop.id)
+    setProductCount(pCount || 0)
+
+    const { data: orderData, error: orderError } = await supabase
+      .from('orders')
+      .select('*')
+      .eq('shop_id', shop.id)
+      .order('created_at', { ascending: false })
+
+    if (orderError) {
+      setError(orderError.message)
+      setLoading(false)
+      return
+    }
+
+    const ordersList = orderData || []
+    setOrders(ordersList)
+
+    if (ordersList.length > 0) {
+      const ids = ordersList.map((o) => o.id)
+      const { data: itemData, error: itemError } = await supabase
+        .from('order_items')
+        .select('*')
+        .in('order_id', ids)
+
+      if (itemError) {
+        setError(itemError.message)
+      } else {
+        const grouped: Record<string, OrderItem[]> = {}
+        for (const item of itemData || []) {
+          if (!grouped[item.order_id]) grouped[item.order_id] = []
+          grouped[item.order_id].push(item)
+        }
+        setItemsByOrder(grouped)
+      }
+    }
+
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    load()
+  }, [shop])
+
+  const updateStatus = async (orderId: string, status: string) => {
+    const { error: updateError } = await supabase
+      .from('orders')
+      .update({ status })
+      .eq('id', orderId)
+
+    if (updateError) {
+      setError(updateError.message)
+    } else {
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, status } : o))
+      )
+    }
+  }
+
+  if (loading) {
+    return <div className="max-w-md mx-auto mt-6 p-6">Loading...</div>
+  }
+
+  const revenue = orders
+    .filter((o) => o.status === 'delivered' || o.status === 'confirmed')
+    .reduce((sum, o) => sum + Number(o.total), 0)
+
+  const newCount = orders.filter((o) => o.status === 'new').length
+
+  const statusCounts = {
+    new: orders.filter((o) => o.status === 'new').length,
+    confirmed: orders.filter((o) => o.status === 'confirmed').length,
+    delivered: orders.filter((o) => o.status === 'delivered').length,
+    cancelled: orders.filter((o) => o.status === 'cancelled').length
+  }
+
+  const last7Days = Array.from({ length: 7 }).map((_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() - (6 - i))
+    const key = d.toISOString().slice(0, 10)
+    const total = orders
+      .filter((o) => o.created_at.slice(0, 10) === key)
+      .reduce((sum, o) => sum + Number(o.total), 0)
+    return { key, label: d.toLocaleDateString('en', { weekday: 'short' }), total }
+  })
+  const maxDay = Math.max(...last7Days.map((d) => d.total), 1)
+
+  const productSales: Record<string, number> = {}
+  Object.values(itemsByOrder).forEach((items) => {
+    items.forEach((it) => {
+      productSales[it.product_name_snapshot] =
+        (productSales[it.product_name_snapshot] || 0) + it.quantity
+    })
+  })
+  const topProducts = Object.entries(productSales)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+  const maxProductSales = Math.max(...topProducts.map(([, qty]) => qty), 1)
+
+  const statusColors: Record<string, string> = {
+    new: 'bg-lime-soft',
+    confirmed: 'bg-slate-mid',
+    delivered: 'bg-lime-soft',
+    cancelled: 'bg-red-400'
+  }
+
+  return (
+    <div className="max-w-md mx-auto mt-6 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10">
+      <h2 className="text-2xl font-bold mb-4 text-center">Dashboard</h2>
+
+      {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
+
+      <div className="grid grid-cols-2 gap-3 mb-6">
+        <div className="border border-slate-mid/10 rounded-lg p-3">
+          <p className="text-xs opacity-60">Revenue (AFN)</p>
+          <p className="text-lg font-bold">{revenue}</p>
+        </div>
+        <div className="border border-slate-mid/10 rounded-lg p-3">
+          <p className="text-xs opacity-60">Orders</p>
+          <p className="text-lg font-bold">{orders.length}</p>
+        </div>
+        <div className="border border-slate-mid/10 rounded-lg p-3">
+          <p className="text-xs opacity-60">New orders</p>
+          <p className="text-lg font-bold">{newCount}</p>
+        </div>
+        <div className="border border-slate-mid/10 rounded-lg p-3">
+          <p className="text-xs opacity-60">Products</p>
+          <p className="text-lg font-bold">{productCount}</p>
+        </div>
+      </div>
+
+      <h3 className="text-lg font-bold mb-2">Sales last 7 days</h3>
+      <div className="border border-slate-mid/10 rounded-lg p-3 mb-6">
+        <div className="flex items-end justify-between h-32 gap-1">
+          {last7Days.map((d) => (
+            <div key={d.key} className="flex flex-col items-center flex-1 h-full justify-end">
+              <div
+                className="w-full bg-lime-soft rounded-t"
+                style={{ height: `${Math.max((d.total / maxDay) * 100, 2)}%` }}
+                title={`${d.total} AFN`}
+              />
+              <span className="text-[10px] opacity-60 mt-1">{d.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <h3 className="text-lg font-bold mb-2">Order status</h3>
+      <div className="border border-slate-mid/10 rounded-lg p-3 mb-6 flex flex-col gap-2">
+        {Object.entries(statusCounts).map(([status, count]) => (
+          <div key={status} className="flex items-center gap-2">
+            <span className="text-xs w-20 capitalize">{status}</span>
+            <div className="flex-1 bg-slate-mid/10 rounded h-4 overflow-hidden">
+              <div
+                className={`h-full ${statusColors[status]}`}
+                style={{ width: `${orders.length ? (count / orders.length) * 100 : 0}%` }}
+              />
+            </div>
+            <span className="text-xs w-6 text-right">{count}</span>
+          </div>
+        ))}
+      </div>
+
+      <h3 className="text-lg font-bold mb-2">Top products</h3>
+      <div className="border border-slate-mid/10 rounded-lg p-3 mb-6 flex flex-col gap-2">
+        {topProducts.length === 0 ? (
+          <p className="text-xs opacity-60">No sales yet.</p>
+        ) : (
+          topProducts.map(([name, qty]) => (
+            <div key={name} className="flex items-center gap-2">
+              <span className="text-xs w-24 truncate">{name}</span>
+              <div className="flex-1 bg-slate-mid/10 rounded h-4 overflow-hidden">
+                <div
+                  className="h-full bg-lime-soft"
+                  style={{ width: `${(qty / maxProductSales) * 100}%` }}
+                />
+              </div>
+              <span className="text-xs w-6 text-right">{qty}</span>
+            </div>
+          ))
+        )}
+      </div>
+
+      <h3 className="text-lg font-bold mb-2">Orders</h3>
+
+      {orders.length === 0 ? (
+        <p className="text-sm opacity-60 text-center">No orders yet.</p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {orders.map((o) => (
+            <div
+              key={o.id}
+              className="border border-slate-mid/10 rounded-lg p-3 flex flex-col gap-2"
+            >
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="font-bold">{o.buyer_name}</p>
+                  <p className="text-xs opacity-60">{o.buyer_phone}</p>
+                </div>
+                <select
+                  value={o.status}
+                  onChange={(e) => updateStatus(o.id, e.target.value)}
+                  className="text-xs border rounded px-2 py-1 bg-white dark:bg-ink-dark"
+                >
+                  <option value="new">new</option>
+                  <option value="confirmed">confirmed</option>
+                  <option value="delivered">delivered</option>
+                  <option value="cancelled">cancelled</option>
+                </select>
+              </div>
+
+              <p className="text-xs">{o.city}, {o.address}</p>
+              {o.notes && <p className="text-xs opacity-70">Notes: {o.notes}</p>}
+              <p className="text-xs opacity-70">
+                Payment: {o.payment_method === 'cash' ? 'Cash on delivery' : 'Wallet transfer'}
+              </p>
+
+              <div className="border-t border-slate-mid/10 pt-2">
+                {(itemsByOrder[o.id] || []).map((it) => (
+                  <p key={it.id} className="text-xs">
+                    {it.product_name_snapshot} x{it.quantity} = {it.price_snapshot * it.quantity} AFN
+                  </p>
+                ))}
+              </div>
+
+              <p className="font-bold text-sm text-right">{o.total} AFN</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

@@ -12,8 +12,7 @@ import ProductDetail from './pages/ProductDetail'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import OrderConfirm from './pages/OrderConfirm'
-
-const Dashboard = () => <div>Dashboard placeholder</div>
+import Dashboard from './pages/Dashboard'
 
 function AppRoutes() {
   const { shop, isLoading, clearShop, fetchShop } = useShopStore()
