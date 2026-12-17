@@ -7,6 +7,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import ShopSettings from './pages/ShopSettings'
 import Products from './pages/Products'
+import Storefront from './pages/Storefront'
 
 const Dashboard = () => <div>Dashboard placeholder</div>
 
@@ -39,6 +40,7 @@ function AppRoutes() {
 
   return (
     <Routes>
+      <Route path="/shop/:slug" element={<Storefront />} />
       <Route path="/login" element={!shop ? <Login /> : <Navigate to="/dashboard" />} />
       <Route path="/register" element={!shop ? <Register /> : <Navigate to="/dashboard" />} />
       <Route path="/settings" element={<ShopSettings />} />

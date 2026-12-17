@@ -1,0 +1,132 @@
+
+import { useEffect, useState } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { supabase } from '../lib/supabase'
+import LanguageToggle from '../components/LanguageToggle'
+
+interface Shop {
+  id: string
+  slug: string
+  shop_name: string
+  shop_name_local: string
+  description: string | null
+  city: string
+  whatsapp_number: string
+  wallet_number: string | null
+}
+
+interface Product {
+  id: string
+  name: string
+  description: string | null
+  price_afn: number
+  image_url: string | null
+  category: string | null
+  in_stock: boolean
+}
+
+export default function Storefront() {
+  const { slug } = useParams()
+  const { t } = useTranslation()
+  const [shop, setShop] = useState<Shop | null>(null)
+  const [products, setProducts] = useState<Product[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true)
+      setError('')
+
+      const { data: shopData, error: shopError } = await supabase
+        .from('shops')
+        .select('*')
+        .eq('slug', slug)
+        .single()
+
+      if (shopError || !shopData) {
+        setError('Shop not found')
+        setLoading(false)
+        return
+      }
+
+      setShop(shopData)
+
+      const { data: productData, error: productError } = await supabase
+        .from('products')
+        .select('*')
+        .eq('shop_id', shopData.id)
+        .order('created_at', { ascending: false })
+
+      if (productError) {
+        setError(productError.message)
+      } else {
+        setProducts(productData || [])
+      }
+      setLoading(false)
+    }
+
+    load()
+  }, [slug])
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>
+  }
+
+  if (error || !shop) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4">
+        <p>{error || 'Shop not found'}</p>
+        <Link to="/login" className="text-lime-soft font-bold">{t('back')}</Link>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-lime-pale dark:bg-slate-mid">
+      <div className="max-w-md mx-auto p-4">
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-xl font-bold">{shop.shop_name_local || shop.shop_name}</h1>
+          <LanguageToggle />
+        </div>
+
+        {shop.description && (
+          <p className="text-sm opacity-80 mb-2">{shop.description}</p>
+        )}
+        <p className="text-sm opacity-60 mb-6">{t('city')}: {shop.city}</p>
+
+        <h2 className="text-lg font-bold mb-3">{t('products')}</h2>
+
+        {products.length === 0 ? (
+          <p className="text-sm opacity-60">{t('no_products')}</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            {products.map((p) => (
+              <Link
+                key={p.id}
+                to={`/shop/${shop.slug}/product/${p.id}`}
+                className="bg-white dark:bg-ink-dark rounded-xl overflow-hidden border border-slate-mid/10"
+              >
+                {p.image_url ? (
+                  <img src={p.image_url} alt={p.name} className="w-full h-32 object-cover" />
+                ) : (
+                  <div className="w-full h-32 bg-slate-mid/10 flex items-center justify-center text-xs opacity-50">
+                    No image
+                  </div>
+                )}
+                <div className="p-2">
+                  <p className="font-bold text-sm">{p.name}</p>
+                  <p className="text-xs">{p.price_afn} {t('afn')}</p>
+                  <p className="text-xs opacity-60">
+                    {p.in_stock ? t('in_stock') : t('out_of_stock')}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
