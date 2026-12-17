@@ -43,10 +43,20 @@ export default function Storefront() {
         .from('shops')
         .select('*')
         .eq('slug', slug)
-        .single()
+        .maybeSingle()
 
-      if (shopError || !shopData) {
-        setError('Shop not found')
+      console.log('slug from url:', slug)
+      console.log('shopData:', shopData)
+      console.log('shopError:', shopError)
+
+      if (shopError) {
+        setError('Query error: ' + shopError.message)
+        setLoading(false)
+        return
+      }
+
+      if (!shopData) {
+        setError('No shop found with slug: ' + slug)
         setLoading(false)
         return
       }
@@ -60,7 +70,7 @@ export default function Storefront() {
         .order('created_at', { ascending: false })
 
       if (productError) {
-        setError(productError.message)
+        setError('Product error: ' + productError.message)
       } else {
         setProducts(productData || [])
       }
@@ -76,7 +86,7 @@ export default function Storefront() {
 
   if (error || !shop) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 text-center">
         <p>{error || 'Shop not found'}</p>
         <Link to="/login" className="text-lime-soft font-bold">{t('back')}</Link>
       </div>
