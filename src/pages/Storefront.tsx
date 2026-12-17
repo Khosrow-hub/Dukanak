@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import LanguageToggle from '../components/LanguageToggle'
+import { useCartStore } from '../store/useCartStore'
 
 interface Shop {
   id: string
@@ -33,6 +34,7 @@ export default function Storefront() {
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const { addItem, totalItems } = useCartStore()
 
   useEffect(() => {
     const load = async () => {
@@ -44,10 +46,6 @@ export default function Storefront() {
         .select('*')
         .eq('slug', slug)
         .maybeSingle()
-
-      console.log('slug from url:', slug)
-      console.log('shopData:', shopData)
-      console.log('shopError:', shopError)
 
       if (shopError) {
         setError('Query error: ' + shopError.message)
@@ -93,12 +91,22 @@ export default function Storefront() {
     )
   }
 
+  const count = totalItems()
+
   return (
     <div className="min-h-screen bg-lime-pale dark:bg-slate-mid">
       <div className="max-w-md mx-auto p-4">
         <div className="flex justify-between items-center mb-4">
           <h1 className="text-xl font-bold">{shop.shop_name_local || shop.shop_name}</h1>
-          <LanguageToggle />
+          <div className="flex items-center gap-2">
+            <LanguageToggle />
+            <Link
+              to={`/shop/${shop.slug}/cart`}
+              className="text-xs bg-slate-mid text-lime-pale px-2 py-1 rounded"
+            >
+              Cart ({count})
+            </Link>
+          </div>
         </div>
 
         {shop.description && (
@@ -113,26 +121,42 @@ export default function Storefront() {
         ) : (
           <div className="grid grid-cols-2 gap-3">
             {products.map((p) => (
-              <Link
+              <div
                 key={p.id}
-                to={`/shop/${shop.slug}/product/${p.id}`}
                 className="bg-white dark:bg-ink-dark rounded-xl overflow-hidden border border-slate-mid/10"
               >
-                {p.image_url ? (
-                  <img src={p.image_url} alt={p.name} className="w-full h-32 object-cover" />
-                ) : (
-                  <div className="w-full h-32 bg-slate-mid/10 flex items-center justify-center text-xs opacity-50">
-                    No image
-                  </div>
-                )}
+                <Link to={`/shop/${shop.slug}/product/${p.id}`}>
+                  {p.image_url ? (
+                    <img src={p.image_url} alt={p.name} className="w-full h-32 object-cover" />
+                  ) : (
+                    <div className="w-full h-32 bg-slate-mid/10 flex items-center justify-center text-xs opacity-50">
+                      No image
+                    </div>
+                  )}
+                </Link>
                 <div className="p-2">
                   <p className="font-bold text-sm">{p.name}</p>
                   <p className="text-xs">{p.price_afn} {t('afn')}</p>
-                  <p className="text-xs opacity-60">
+                  <p className="text-xs opacity-60 mb-2">
                     {p.in_stock ? t('in_stock') : t('out_of_stock')}
                   </p>
+                  <button
+                    disabled={!p.in_stock}
+                    onClick={() =>
+                      addItem(shop.slug, {
+                        productId: p.id,
+                        name: p.name,
+                        price: p.price_afn,
+                        quantity: 1,
+                        imageUrl: p.image_url
+                      })
+                    }
+                    className="w-full text-xs bg-lime-soft text-ink-dark rounded py-1 font-bold disabled:opacity-40"
+                  >
+                    Add to cart
+                  </button>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         )}

@@ -8,6 +8,10 @@ import Register from './pages/Register'
 import ShopSettings from './pages/ShopSettings'
 import Products from './pages/Products'
 import Storefront from './pages/Storefront'
+import ProductDetail from './pages/ProductDetail'
+import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
+import OrderConfirm from './pages/OrderConfirm'
 
 const Dashboard = () => <div>Dashboard placeholder</div>
 
@@ -41,6 +45,10 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/shop/:slug" element={<Storefront />} />
+      <Route path="/shop/:slug/product/:id" element={<ProductDetail />} />
+      <Route path="/shop/:slug/cart" element={<Cart />} />
+      <Route path="/shop/:slug/checkout" element={<Checkout />} />
+      <Route path="/shop/:slug/order/:orderId" element={<OrderConfirm />} />
       <Route path="/login" element={!shop ? <Login /> : <Navigate to="/dashboard" />} />
       <Route path="/register" element={!shop ? <Register /> : <Navigate to="/dashboard" />} />
       <Route path="/settings" element={<ShopSettings />} />
@@ -65,6 +73,7 @@ export default function App() {
               <Link to="/dashboard" className="hover:underline">Dashboard</Link>
               <Link to="/products" className="hover:underline">Products</Link>
               <Link to="/settings" className="hover:underline">Settings</Link>
+              <Link to={`/shop/${shop.slug}`} className="hover:underline">View Shop</Link>
             </nav>
           )}
         </header>
