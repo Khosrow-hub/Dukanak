@@ -1,4 +1,3 @@
-
 import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
 
@@ -33,7 +32,7 @@ export const useShopStore = create<ShopState>((set) => ({
       .select('*')
       .eq('owner_id', userId)
       .single()
-    
+
     if (!error && data) {
       set({ shop: data, isLoading: false })
     } else {

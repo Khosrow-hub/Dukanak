@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -7,7 +6,7 @@ import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
 
 export default function Login() {
-  const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -19,16 +18,13 @@ export default function Login() {
     setLoading(true)
     setError('')
 
-    const cleanPhone = phone.trim().replace(/[^0-9]/g, '')
-    const syntheticEmail = `${cleanPhone}@dukanak.app`
-
     const { data, error: authError } = await supabase.auth.signInWithPassword({
-      email: syntheticEmail,
+      email: email.trim(),
       password
     })
 
     if (authError) {
-      setError('Phone number or password is incorrect')
+      setError('Email or password is incorrect')
       setLoading(false)
       return
     }
@@ -48,11 +44,11 @@ export default function Login() {
 
       <form onSubmit={handleLogin} className="flex flex-col gap-4">
         <Input
-          label="Phone Number"
-          type="tel"
-          placeholder="93700123456"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
+          label="Email"
+          type="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           required
         />
         <Input

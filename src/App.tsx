@@ -1,6 +1,5 @@
-
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import { useShopStore } from './store/useShopStore'
 import Login from './pages/Login'
@@ -59,23 +58,39 @@ function AppRoutes() {
   )
 }
 
-export default function App() {
-  const { shop } = useShopStore()
+function Header() {
+  const { shop, clearShop } = useShopStore()
+  const navigate = useNavigate()
 
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+    clearShop()
+    navigate('/login')
+  }
+
+  return (
+    <header className="bg-slate-mid text-lime-pale p-4 rounded-b-xl shadow-md flex items-center justify-between">
+      <h1 className="text-xl font-bold">Dukanak</h1>
+      {shop && (
+        <nav className="flex gap-4 text-sm items-center">
+          <Link to="/dashboard" className="hover:underline">Dashboard</Link>
+          <Link to="/products" className="hover:underline">Products</Link>
+          <Link to="/settings" className="hover:underline">Settings</Link>
+          <Link to={`/shop/${shop.slug}`} className="hover:underline">View Shop</Link>
+          <button onClick={handleSignOut} className="hover:underline text-lime-soft font-bold">
+            Sign out
+          </button>
+        </nav>
+      )}
+    </header>
+  )
+}
+
+export default function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen flex flex-col">
-        <header className="bg-slate-mid text-lime-pale p-4 rounded-b-xl shadow-md flex items-center justify-between">
-          <h1 className="text-xl font-bold">Dukanak</h1>
-          {shop && (
-            <nav className="flex gap-4 text-sm">
-              <Link to="/dashboard" className="hover:underline">Dashboard</Link>
-              <Link to="/products" className="hover:underline">Products</Link>
-              <Link to="/settings" className="hover:underline">Settings</Link>
-              <Link to={`/shop/${shop.slug}`} className="hover:underline">View Shop</Link>
-            </nav>
-          )}
-        </header>
+        <Header />
         <main className="flex-1 p-4">
           <AppRoutes />
         </main>
