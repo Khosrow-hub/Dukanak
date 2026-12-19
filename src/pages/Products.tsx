@@ -1,4 +1,3 @@
-// src/pages/Products.tsx
 import { useEffect, useState } from 'react'
 import imageCompression from 'browser-image-compression'
 import { supabase } from '../lib/supabase'
@@ -145,6 +144,8 @@ export default function Products() {
   }
 
   const handleDelete = async (id: string) => {
+    const confirmed = window.confirm('Delete this product? This cannot be undone.')
+    if (!confirmed) return
     const { error: deleteError } = await supabase
       .from('products')
       .delete()

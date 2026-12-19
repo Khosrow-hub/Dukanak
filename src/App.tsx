@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import { useShopStore } from './store/useShopStore'
 import Login from './pages/Login'
@@ -61,6 +61,11 @@ function AppRoutes() {
 function Header() {
   const { shop, clearShop } = useShopStore()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  if (location.pathname.startsWith('/shop/')) {
+    return null
+  }
 
   const handleSignOut = async () => {
     await supabase.auth.signOut()
