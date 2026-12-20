@@ -14,6 +14,7 @@ interface Product {
   image_url: string | null
   category: string | null
   in_stock: boolean
+  stock_quantity: number
 }
 
 export default function Products() {
@@ -28,7 +29,7 @@ export default function Products() {
   const [description, setDescription] = useState('')
   const [price, setPrice] = useState('')
   const [category, setCategory] = useState('')
-  const [inStock, setInStock] = useState(true)
+  const [stockQuantity, setStockQuantity] = useState('1')
   const [imageFile, setImageFile] = useState<File | null>(null)
 
   const loadProducts = async () => {
@@ -58,7 +59,7 @@ export default function Products() {
     setDescription('')
     setPrice('')
     setCategory('')
-    setInStock(true)
+    setStockQuantity('1')
     setImageFile(null)
   }
 
@@ -68,7 +69,7 @@ export default function Products() {
     setDescription(p.description || '')
     setPrice(String(p.price_afn))
     setCategory(p.category || '')
-    setInStock(p.in_stock)
+    setStockQuantity(String(p.stock_quantity ?? 1))
     setImageFile(null)
   }
 
@@ -107,6 +108,7 @@ export default function Products() {
       imageUrl = urlData.publicUrl
     }
 
+    const qty = Number(stockQuantity)
     const payload = {
       shop_id: shop.id,
       name: name.trim(),
@@ -114,7 +116,8 @@ export default function Products() {
       price_afn: Number(price),
       image_url: imageUrl,
       category: category.trim() || null,
-      in_stock: inStock
+      stock_quantity: qty,
+      in_stock: qty > 0
     }
 
     if (editingId) {
@@ -168,11 +171,7 @@ export default function Products() {
         <Input label="Price AFN" type="number" value={price} onChange={(e) => setPrice(e.target.value)} required />
         <Input label="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
         <Input label="Category" value={category} onChange={(e) => setCategory(e.target.value)} />
-
-        <div className="flex items-center gap-2">
-          <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} id="instock" />
-          <label htmlFor="instock" className="text-sm">In Stock</label>
-        </div>
+        <Input label="Stock Quantity" type="number" min="0" value={stockQuantity} onChange={(e) => setStockQuantity(e.target.value)} required />
 
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium">Photo</label>
@@ -210,7 +209,7 @@ export default function Products() {
                 <p className="font-bold">{p.name}</p>
                 <p className="text-sm">{p.price_afn} AFN</p>
                 {p.category && <p className="text-xs opacity-60">{p.category}</p>}
-                {!p.in_stock && <p className="text-xs text-red-600">Out of stock</p>}
+                <p className="text-xs opacity-60">Stock: {p.stock_quantity}</p>
               </div>
               <div className="flex flex-col gap-1">
                 <button onClick={() => startEdit(p)} className="text-xs text-lime-soft font-bold">Edit</button>

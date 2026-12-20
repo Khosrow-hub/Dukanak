@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -25,6 +24,7 @@ interface Product {
   image_url: string | null
   category: string | null
   in_stock: boolean
+  stock_quantity: number
 }
 
 export default function Storefront() {
@@ -104,7 +104,7 @@ export default function Storefront() {
               to={`/shop/${shop.slug}/cart`}
               className="text-xs bg-slate-mid text-lime-pale px-2 py-1 rounded"
             >
-              Cart ({count})
+              {t('cart_label')} ({count})
             </Link>
           </div>
         </div>
@@ -130,7 +130,7 @@ export default function Storefront() {
                     <img src={p.image_url} alt={p.name} className="w-full h-32 object-cover" />
                   ) : (
                     <div className="w-full h-32 bg-slate-mid/10 flex items-center justify-center text-xs opacity-50">
-                      No image
+                      {t('no_image')}
                     </div>
                   )}
                 </Link>
@@ -138,10 +138,12 @@ export default function Storefront() {
                   <p className="font-bold text-sm">{p.name}</p>
                   <p className="text-xs">{p.price_afn} {t('afn')}</p>
                   <p className="text-xs opacity-60 mb-2">
-                    {p.in_stock ? t('in_stock') : t('out_of_stock')}
+                    {p.stock_quantity > 0
+                      ? `${t('in_stock')} (${p.stock_quantity})`
+                      : t('out_of_stock')}
                   </p>
                   <button
-                    disabled={!p.in_stock}
+                    disabled={p.stock_quantity <= 0}
                     onClick={() =>
                       addItem(shop.slug, {
                         productId: p.id,
@@ -153,7 +155,7 @@ export default function Storefront() {
                     }
                     className="w-full text-xs bg-lime-soft text-ink-dark rounded py-1 font-bold disabled:opacity-40"
                   >
-                    Add to cart
+                    {t('add_to_cart')}
                   </button>
                 </div>
               </div>
