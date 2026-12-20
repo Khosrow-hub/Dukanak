@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useShopStore } from '../store/useShopStore'
 
@@ -27,6 +27,7 @@ interface OrderItem {
 
 export default function Dashboard() {
   const { shop } = useShopStore()
+  const { t, i18n } = useTranslation()
   const [orders, setOrders] = useState<Order[]>([])
   const [itemsByOrder, setItemsByOrder] = useState<Record<string, OrderItem[]>>({})
   const [productCount, setProductCount] = useState(0)
@@ -100,8 +101,10 @@ export default function Dashboard() {
     }
   }
 
+  const isRtl = i18n.language !== 'en'
+
   if (loading) {
-    return <div className="max-w-md mx-auto mt-6 p-6">Loading...</div>
+    return <div className="max-w-md mx-auto mt-6 p-6">{t('loading')}...</div>
   }
 
   const revenue = orders
@@ -148,31 +151,31 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="max-w-md mx-auto mt-6 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10">
-      <h2 className="text-2xl font-bold mb-4 text-center">Dashboard</h2>
+    <div className="max-w-md mx-auto mt-6 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10" dir={isRtl ? 'rtl' : 'ltr'}>
+      <h2 className="text-2xl font-bold mb-4 text-center">{t('dashboard')}</h2>
 
       {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
 
       <div className="grid grid-cols-2 gap-3 mb-6">
         <div className="border border-slate-mid/10 rounded-lg p-3">
-          <p className="text-xs opacity-60">Revenue (AFN)</p>
+          <p className="text-xs opacity-60">{t('revenue')} ({t('afn')})</p>
           <p className="text-lg font-bold">{revenue}</p>
         </div>
         <div className="border border-slate-mid/10 rounded-lg p-3">
-          <p className="text-xs opacity-60">Orders</p>
+          <p className="text-xs opacity-60">{t('orders')}</p>
           <p className="text-lg font-bold">{orders.length}</p>
         </div>
         <div className="border border-slate-mid/10 rounded-lg p-3">
-          <p className="text-xs opacity-60">New orders</p>
+          <p className="text-xs opacity-60">{t('new_orders')}</p>
           <p className="text-lg font-bold">{newCount}</p>
         </div>
         <div className="border border-slate-mid/10 rounded-lg p-3">
-          <p className="text-xs opacity-60">Products</p>
+          <p className="text-xs opacity-60">{t('products')}</p>
           <p className="text-lg font-bold">{productCount}</p>
         </div>
       </div>
 
-      <h3 className="text-lg font-bold mb-2">Sales last 7 days</h3>
+      <h3 className="text-lg font-bold mb-2">{t('sales_last_7_days')}</h3>
       <div className="border border-slate-mid/10 rounded-lg p-3 mb-6">
         <div className="flex items-end justify-between h-32 gap-1">
           {last7Days.map((d) => (
@@ -180,7 +183,7 @@ export default function Dashboard() {
               <div
                 className="w-full bg-lime-soft rounded-t"
                 style={{ height: `${Math.max((d.total / maxDay) * 100, 2)}%` }}
-                title={`${d.total} AFN`}
+                title={`${d.total} ${t('afn')}`}
               />
               <span className="text-[10px] opacity-60 mt-1">{d.label}</span>
             </div>
@@ -188,7 +191,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <h3 className="text-lg font-bold mb-2">Order status</h3>
+      <h3 className="text-lg font-bold mb-2">{t('order_status')}</h3>
       <div className="border border-slate-mid/10 rounded-lg p-3 mb-6 flex flex-col gap-2">
         {Object.entries(statusCounts).map(([status, count]) => (
           <div key={status} className="flex items-center gap-2">
@@ -204,10 +207,10 @@ export default function Dashboard() {
         ))}
       </div>
 
-      <h3 className="text-lg font-bold mb-2">Top products</h3>
+      <h3 className="text-lg font-bold mb-2">{t('top_products')}</h3>
       <div className="border border-slate-mid/10 rounded-lg p-3 mb-6 flex flex-col gap-2">
         {topProducts.length === 0 ? (
-          <p className="text-xs opacity-60">No sales yet.</p>
+          <p className="text-xs opacity-60">{t('no_products_yet')}</p>
         ) : (
           topProducts.map(([name, qty]) => (
             <div key={name} className="flex items-center gap-2">
@@ -224,10 +227,10 @@ export default function Dashboard() {
         )}
       </div>
 
-      <h3 className="text-lg font-bold mb-2">Orders</h3>
+      <h3 className="text-lg font-bold mb-2">{t('orders')}</h3>
 
       {orders.length === 0 ? (
-        <p className="text-sm opacity-60 text-center">No orders yet.</p>
+        <p className="text-sm opacity-60 text-center">{t('no_products_yet')}</p>
       ) : (
         <div className="flex flex-col gap-4">
           {orders.map((o) => (
@@ -253,20 +256,20 @@ export default function Dashboard() {
               </div>
 
               <p className="text-xs">{o.city}, {o.address}</p>
-              {o.notes && <p className="text-xs opacity-70">Notes: {o.notes}</p>}
+              {o.notes && <p className="text-xs opacity-70">{t('notes')}: {o.notes}</p>}
               <p className="text-xs opacity-70">
-                Payment: {o.payment_method === 'cash' ? 'Cash on delivery' : 'Wallet transfer'}
+                {t('payment')}: {o.payment_method === 'cash' ? t('cash_on_delivery') : t('wallet_transfer')}
               </p>
 
               <div className="border-t border-slate-mid/10 pt-2">
                 {(itemsByOrder[o.id] || []).map((it) => (
                   <p key={it.id} className="text-xs">
-                    {it.product_name_snapshot} x{it.quantity} = {it.price_snapshot * it.quantity} AFN
+                    {it.product_name_snapshot} x{it.quantity} = {it.price_snapshot * it.quantity} {t('afn')}
                   </p>
                 ))}
               </div>
 
-              <p className="font-bold text-sm text-right">{o.total} AFN</p>
+              <p className="font-bold text-sm text-right">{o.total} {t('afn')}</p>
             </div>
           ))}
         </div>

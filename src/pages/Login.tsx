@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useShopStore } from '../store/useShopStore'
 import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
+import LanguageToggle from '../components/LanguageToggle'
 
 export default function Login() {
+  const { t, i18n } = useTranslation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -36,15 +39,21 @@ export default function Login() {
     setLoading(false)
   }
 
+  const isRtl = i18n.language !== 'en'
+
   return (
-    <div className="max-w-md mx-auto mt-10 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10">
-      <h2 className="text-2xl font-bold mb-6 text-center">Login to Dukanak</h2>
+    <div className="max-w-md mx-auto mt-10 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10" dir={isRtl ? 'rtl' : 'ltr'}>
+      <div className="flex justify-end mb-4">
+        <LanguageToggle />
+      </div>
+
+      <h2 className="text-2xl font-bold mb-6 text-center">{t('login_to_dukanak')}</h2>
 
       {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
 
       <form onSubmit={handleLogin} className="flex flex-col gap-4">
         <Input
-          label="Email"
+          label={t('email')}
           type="email"
           placeholder="you@example.com"
           value={email}
@@ -52,20 +61,20 @@ export default function Login() {
           required
         />
         <Input
-          label="Password"
+          label={t('password')}
           type="password"
-          placeholder="Your password"
+          placeholder={t('password')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
         <Button type="submit" disabled={loading}>
-          {loading ? 'Logging in...' : 'Login'}
+          {loading ? t('logging_in') : t('login')}
         </Button>
       </form>
 
       <p className="text-center mt-4 text-sm">
-        Do not have an account? <Link to="/register" className="text-lime-soft font-bold">Register here</Link>
+        {t('no_account')} <Link to="/register" className="text-lime-soft font-bold">{t('register_here')}</Link>
       </p>
     </div>
   )

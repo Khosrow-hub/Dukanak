@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { supabase } from './lib/supabase'
 import { useShopStore } from './store/useShopStore'
 import Login from './pages/Login'
@@ -12,6 +13,7 @@ import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import OrderConfirm from './pages/OrderConfirm'
 import Dashboard from './pages/Dashboard'
+import LanguageToggle from './components/LanguageToggle'
 
 function AppRoutes() {
   const { shop, isLoading, clearShop, fetchShop } = useShopStore()
@@ -60,6 +62,7 @@ function AppRoutes() {
 
 function Header() {
   const { shop, clearShop } = useShopStore()
+  const { t } = useTranslation()
   const navigate = useNavigate()
 
   const handleSignOut = async () => {
@@ -73,15 +76,16 @@ function Header() {
   }
 
   return (
-    <header className="bg-slate-mid text-lime-pale p-4 rounded-b-xl shadow-md flex items-center justify-between">
+    <header className="bg-slate-mid text-lime-pale p-4 rounded-b-xl shadow-md flex items-center justify-between flex-wrap gap-2">
       <h1 className="text-xl font-bold">Dukanak</h1>
-      <nav className="flex gap-4 text-sm items-center">
-        <Link to="/dashboard" className="hover:underline">Dashboard</Link>
-        <Link to="/products" className="hover:underline">Products</Link>
-        <Link to="/settings" className="hover:underline">Settings</Link>
-        <Link to={`/shop/${shop.slug}`} className="hover:underline">View Shop</Link>
+      <nav className="flex gap-4 text-sm items-center flex-wrap">
+        <Link to="/dashboard" className="hover:underline">{t('dashboard')}</Link>
+        <Link to="/products" className="hover:underline">{t('products')}</Link>
+        <Link to="/settings" className="hover:underline">{t('settings')}</Link>
+        <Link to={`/shop/${shop.slug}`} className="hover:underline">{t('view_shop')}</Link>
+        <LanguageToggle />
         <button onClick={handleSignOut} className="hover:underline text-lime-soft font-bold">
-          Sign out
+          {t('sign_out')}
         </button>
       </nav>
     </header>

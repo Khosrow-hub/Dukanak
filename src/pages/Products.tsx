@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import imageCompression from 'browser-image-compression'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useShopStore } from '../store/useShopStore'
 import { Input } from '../components/ui/Input'
@@ -19,6 +20,7 @@ interface Product {
 
 export default function Products() {
   const { shop } = useShopStore()
+  const { t, i18n } = useTranslation()
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -147,7 +149,7 @@ export default function Products() {
   }
 
   const handleDelete = async (id: string) => {
-    const confirmed = window.confirm('Delete this product? This cannot be undone.')
+    const confirmed = window.confirm(t('confirm_delete'))
     if (!confirmed) return
     const { error: deleteError } = await supabase
       .from('products')
@@ -160,21 +162,23 @@ export default function Products() {
     }
   }
 
+  const isRtl = i18n.language !== 'en'
+
   return (
-    <div className="max-w-md mx-auto mt-6 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10">
-      <h2 className="text-2xl font-bold mb-4 text-center">Products</h2>
+    <div className="max-w-md mx-auto mt-6 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10" dir={isRtl ? 'rtl' : 'ltr'}>
+      <h2 className="text-2xl font-bold mb-4 text-center">{t('products')}</h2>
 
       {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 mb-8 border-b pb-6">
-        <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <Input label="Price AFN" type="number" value={price} onChange={(e) => setPrice(e.target.value)} required />
-        <Input label="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
-        <Input label="Category" value={category} onChange={(e) => setCategory(e.target.value)} />
-        <Input label="Stock Quantity" type="number" min="0" value={stockQuantity} onChange={(e) => setStockQuantity(e.target.value)} required />
+        <Input label={t('name')} value={name} onChange={(e) => setName(e.target.value)} required />
+        <Input label={t('price_afn')} type="number" value={price} onChange={(e) => setPrice(e.target.value)} required />
+        <Input label={t('description')} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <Input label={t('category')} value={category} onChange={(e) => setCategory(e.target.value)} />
+        <Input label={t('stock_quantity')} type="number" min="0" value={stockQuantity} onChange={(e) => setStockQuantity(e.target.value)} required />
 
         <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">Photo</label>
+          <label className="text-sm font-medium">{t('photo')}</label>
           <input
             type="file"
             accept="image/*"
@@ -184,20 +188,20 @@ export default function Products() {
         </div>
 
         <Button type="submit" disabled={saving}>
-          {saving ? 'Saving...' : editingId ? 'Update Product' : 'Add Product'}
+          {saving ? t('saving') : editingId ? t('update_product') : t('add_product')}
         </Button>
         {editingId && (
           <Button type="button" variant="secondary" onClick={resetForm}>
-            Cancel Edit
+            {t('cancel_edit')}
           </Button>
         )}
       </form>
 
-      <h3 className="text-lg font-bold mb-3">Your Products ({products.length})</h3>
+      <h3 className="text-lg font-bold mb-3">{t('your_products')} ({products.length})</h3>
       {loading ? (
-        <p>Loading...</p>
+        <p>{t('loading')}...</p>
       ) : products.length === 0 ? (
-        <p className="text-sm opacity-60">No products yet.</p>
+        <p className="text-sm opacity-60">{t('no_products_yet')}</p>
       ) : (
         <div className="flex flex-col gap-3">
           {products.map((p) => (
@@ -207,13 +211,13 @@ export default function Products() {
               )}
               <div className="flex-1">
                 <p className="font-bold">{p.name}</p>
-                <p className="text-sm">{p.price_afn} AFN</p>
+                <p className="text-sm">{p.price_afn} {t('afn')}</p>
                 {p.category && <p className="text-xs opacity-60">{p.category}</p>}
-                <p className="text-xs opacity-60">Stock: {p.stock_quantity}</p>
+                <p className="text-xs opacity-60">{t('stock')}: {p.stock_quantity}</p>
               </div>
               <div className="flex flex-col gap-1">
-                <button onClick={() => startEdit(p)} className="text-xs text-lime-soft font-bold">Edit</button>
-                <button onClick={() => handleDelete(p.id)} className="text-xs text-red-600">Delete</button>
+                <button onClick={() => startEdit(p)} className="text-xs text-lime-soft font-bold">{t('edit')}</button>
+                <button onClick={() => handleDelete(p.id)} className="text-xs text-red-600">{t('delete')}</button>
               </div>
             </div>
           ))}

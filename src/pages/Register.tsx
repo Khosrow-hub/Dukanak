@@ -1,11 +1,13 @@
-// src/pages/Register.tsx
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
+import LanguageToggle from '../components/LanguageToggle'
 
 export default function Register() {
+  const { t, i18n } = useTranslation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -34,15 +36,21 @@ export default function Register() {
     setLoading(false)
   }
 
+  const isRtl = i18n.language !== 'en'
+
   return (
-    <div className="max-w-md mx-auto mt-10 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10">
-      <h2 className="text-2xl font-bold mb-6 text-center">Create your shop</h2>
+    <div className="max-w-md mx-auto mt-10 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10" dir={isRtl ? 'rtl' : 'ltr'}>
+      <div className="flex justify-end mb-4">
+        <LanguageToggle />
+      </div>
+
+      <h2 className="text-2xl font-bold mb-6 text-center">{t('create_your_shop')}</h2>
 
       {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
 
       <form onSubmit={handleRegister} className="flex flex-col gap-4">
         <Input
-          label="Email"
+          label={t('email')}
           type="email"
           placeholder="you@example.com"
           value={email}
@@ -50,20 +58,20 @@ export default function Register() {
           required
         />
         <Input
-          label="Password"
+          label={t('password')}
           type="password"
-          placeholder="Create a password"
+          placeholder={t('password')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
         <Button type="submit" disabled={loading}>
-          {loading ? 'Creating account...' : 'Register'}
+          {loading ? t('creating_account') : t('register')}
         </Button>
       </form>
 
       <p className="text-center mt-4 text-sm">
-        Already have an account? <Link to="/login" className="text-lime-soft font-bold">Login here</Link>
+        {t('already_have_account')} <Link to="/login" className="text-lime-soft font-bold">{t('login_here')}</Link>
       </p>
     </div>
   )
