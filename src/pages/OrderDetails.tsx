@@ -1,0 +1,215 @@
+import { useEffect, useState } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { supabase } from '../lib/supabase'
+
+interface Order {
+  id: string
+  shop_id: string
+  buyer_name: string
+  buyer_phone: string
+  city: string
+  address: string
+  notes: string | null
+  payment_method: string
+  status: string
+  total: number
+  created_at: string
+}
+
+interface OrderItem {
+  id: string
+  order_id: string
+  product_name_snapshot: string
+  price_snapshot: number
+  quantity: number
+}
+
+export default function OrderDetail() {
+  const { id } = useParams()
+  const { t, i18n } = useTranslation()
+  const [order, setOrder] = useState<Order | null>(null)
+  const [items, setItems] = useState<OrderItem[]>([])
+  const [walletNumber, setWalletNumber] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true)
+      setError('')
+
+      const { data: orderData, error: orderError } = await supabase
+        .from('orders')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle()
+
+      if (orderError) {
+        setError(orderError.message)
+        setLoading(false)
+        return
+      }
+      if (!orderData) {
+        setError('Order not found')
+        setLoading(false)
+        return
+      }
+
+      setOrder(orderData)
+
+      const { data: itemData, error: itemError } = await supabase
+        .from('order_items')
+        .select('*')
+        .eq('order_id', orderData.id)
+
+      if (itemError) {
+        setError(itemError.message)
+      } else {
+        setItems(itemData || [])
+      }
+
+      const { data: shopData } = await supabase
+        .from('shops')
+        .select('wallet_number')
+        .eq('id', orderData.shop_id)
+        .maybeSingle()
+      if (shopData) setWalletNumber(shopData.wallet_number)
+
+      setLoading(false)
+    }
+
+    load()
+  }, [id])
+
+  const updateStatus = async (status: string) => {
+    if (!order) return
+    const { error: updateError } = await supabase
+      .from('orders')
+      .update({ status })
+      .eq('id', order.id)
+    if (updateError) {
+      setError(updateError.message)
+    } else {
+      setOrder({ ...order, status })
+    }
+  }
+
+  const handleCopyPhone = async () => {
+    if (!order) return
+    try {
+      await navigator.clipboard.writeText(order.buyer_phone)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setError('Could not copy')
+    }
+  }
+
+  const isRtl = i18n.language !== 'en'
+  const tile = 'bg-white dark:bg-ink-dark rounded-2xl border border-slate-mid/15 shadow-sm p-4'
+
+  if (loading) {
+    return (
+      <div className="max-w-3xl mx-auto">
+        <p className="text-sm opacity-60">{t('loading')}...</p>
+      </div>
+    )
+  }
+
+  if (error || !order) {
+    return (
+      <div className="max-w-3xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
+        <div className="bg-red-50 text-red-600 p-3 rounded-xl mb-4 text-sm">{error || 'Order not found'}</div>
+        <Link to="/dashboard" className="text-sm text-lime-soft font-bold">
+          {t('back')}
+        </Link>
+      </div>
+    )
+  }
+
+  const statusLabels: Record<string, string> = {
+    new: t('status_new'),
+    confirmed: t('status_confirmed'),
+    delivered: t('status_delivered'),
+    cancelled: t('status_cancelled')
+  }
+
+  return (
+    <div className="max-w-3xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
+      <div className="flex items-center justify-between mb-4">
+        <Link to="/dashboard" className="text-sm text-lime-soft font-bold">
+          {t('back')}
+        </Link>
+        <p className="text-xs opacity-60">
+          {t('order_number')}: {order.id.slice(0, 8)}
+        </p>
+      </div>
+
+      {error && (
+        <div className="bg-red-50 text-red-600 p-3 rounded-xl mb-4 text-sm">{error}</div>
+      )}
+
+      <div className={`${tile} mb-3`}>
+        <div className="flex justify-between items-start gap-3 mb-3">
+          <div>
+            <p className="text-lg font-bold">{order.buyer_name}</p>
+            <p className="text-sm opacity-70">{order.buyer_phone}</p>
+          </div>
+          <select
+            value={order.status}
+            onChange={(e) => updateStatus(e.target.value)}
+            className="text-xs border border-slate-mid/20 rounded-lg px-2 py-1 bg-white dark:bg-slate-mid"
+          >
+            <option value="new">{t('status_new')}</option>
+            <option value="confirmed">{t('status_confirmed')}</option>
+            <option value="delivered">{t('status_delivered')}</option>
+            <option value="cancelled">{t('status_cancelled')}</option>
+          </select>
+        </div>
+
+        <button
+          onClick={handleCopyPhone}
+          className="text-xs bg-slate-mid/10 rounded-lg px-3 py-1.5"
+        >
+          {copied ? t('copied') : t('copy_link')}
+        </button>
+      </div>
+
+      <div className={`${tile} mb-3`}>
+        <p className="text-xs opacity-60 mb-1">{t('address')}</p>
+        <p className="text-sm">{order.city}, {order.address}</p>
+        {order.notes && (
+          <>
+            <p className="text-xs opacity-60 mt-3 mb-1">{t('notes')}</p>
+            <p className="text-sm">{order.notes}</p>
+          </>
+        )}
+        <p className="text-xs opacity-60 mt-3 mb-1">{t('payment')}</p>
+        <p className="text-sm">
+          {order.payment_method === 'cash' ? t('cash_on_delivery') : t('wallet_transfer')}
+          {order.payment_method === 'wallet' && walletNumber ? ` (${walletNumber})` : ''}
+        </p>
+      </div>
+
+      <div className={tile}>
+        <p className="text-sm font-bold mb-3">{t('orders')}</p>
+        <div className="flex flex-col gap-2">
+          {items.map((it) => (
+            <div key={it.id} className="flex justify-between text-sm">
+              <span>
+                {it.product_name_snapshot} x{it.quantity}
+              </span>
+              <span>{it.price_snapshot * it.quantity} {t('afn')}</span>
+            </div>
+          ))}
+        </div>
+        <div className="border-t border-slate-mid/10 mt-3 pt-3 flex justify-between font-bold">
+          <span>{t('total')}</span>
+          <span>{order.total} {t('afn')}</span>
+        </div>
+      </div>
+    </div>
+  )
+}

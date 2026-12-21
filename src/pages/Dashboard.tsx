@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useShopStore } from '../store/useShopStore'
@@ -298,7 +299,15 @@ export default function Dashboard() {
                   ))}
                 </div>
 
-                <p className="font-bold text-sm text-end">{o.total} {t('afn')}</p>
+                <div className="flex items-center justify-between mt-1">
+                  <Link
+                    to={`/orders/${o.id}`}
+                    className="text-xs text-lime-soft font-bold"
+                  >
+                    View
+                  </Link>
+                  <p className="font-bold text-sm">{o.total} {t('afn')}</p>
+                </div>
               </div>
             ))}
           </div>
