@@ -80,5 +80,16 @@
   "creating_account": "حساب جوړېږي",
   "confirm_delete": "دا توکی حذف شي؟ دا کار بیرته نه کېږي.",
   "your_shop_link": "ستاسو د دوکان لینک",
-  "will_be": "به وي"
+  "will_be": "به وي",
+  "status_new": "نوی",
+  "status_confirmed": "تایید شوی",
+  "status_delivered": "رسول شوی",
+  "status_cancelled": "لغوه شوی",
+  "day_mon": "دوشنبه",
+  "day_tue": "سه شنبه",
+  "day_wed": "چهارشنبه",
+  "day_thu": "پنجشنبه",
+  "day_fri": "جمعه",
+  "day_sat": "شنبه",
+  "day_sun": "یکشنبه"
 }

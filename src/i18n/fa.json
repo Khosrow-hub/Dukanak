@@ -80,5 +80,16 @@
   "creating_account": "در حال ایجاد حساب",
   "confirm_delete": "این محصول حذف شود؟ این عمل قابل بازگشت نیست.",
   "your_shop_link": "لینک دوکان شما",
-  "will_be": "خواهد بود"
+  "will_be": "خواهد بود",
+  "status_new": "جدید",
+  "status_confirmed": "تایید شده",
+  "status_delivered": "تحویل شده",
+  "status_cancelled": "لغو شده",
+  "day_mon": "دوشنبه",
+  "day_tue": "سه‌شنبه",
+  "day_wed": "چهارشنبه",
+  "day_thu": "پنجشنبه",
+  "day_fri": "جمعه",
+  "day_sat": "شنبه",
+  "day_sun": "یکشنبه"
 }

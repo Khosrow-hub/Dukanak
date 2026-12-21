@@ -85,7 +85,18 @@ const en = {
   creating_account: 'Creating account...',
   confirm_delete: 'Delete this product? This cannot be undone.',
   your_shop_link: 'Your shop link',
-  will_be: 'will be'
+  will_be: 'will be',
+  status_new: 'New',
+  status_confirmed: 'Confirmed',
+  status_delivered: 'Delivered',
+  status_cancelled: 'Cancelled',
+  day_mon: 'Mon',
+  day_tue: 'Tue',
+  day_wed: 'Wed',
+  day_thu: 'Thu',
+  day_fri: 'Fri',
+  day_sat: 'Sat',
+  day_sun: 'Sun'
 }
 
 const setDirection = (lng: string) => {

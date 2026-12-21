@@ -25,6 +25,8 @@ interface OrderItem {
   quantity: number
 }
 
+const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
+
 export default function Dashboard() {
   const { shop } = useShopStore()
   const { t, i18n } = useTranslation()
@@ -131,7 +133,7 @@ export default function Dashboard() {
     const total = orders
       .filter((o) => o.created_at.slice(0, 10) === key)
       .reduce((sum, o) => sum + Number(o.total), 0)
-    return { key, label: d.toLocaleDateString('en', { weekday: 'short' }), total }
+    return { key, label: t(DAY_KEYS[d.getDay()]), total }
   })
   const maxDay = Math.max(...last7Days.map((d) => d.total), 1)
 
@@ -152,6 +154,13 @@ export default function Dashboard() {
     confirmed: 'bg-slate-mid/60',
     delivered: 'bg-lime-soft',
     cancelled: 'bg-red-400'
+  }
+
+  const statusLabels: Record<string, string> = {
+    new: t('status_new'),
+    confirmed: t('status_confirmed'),
+    delivered: t('status_delivered'),
+    cancelled: t('status_cancelled')
   }
 
   const tile = 'bg-white dark:bg-ink-dark rounded-2xl border border-slate-mid/15 shadow-sm p-4'
@@ -208,7 +217,7 @@ export default function Dashboard() {
           <div className="flex flex-col gap-2.5">
             {Object.entries(statusCounts).map(([status, count]) => (
               <div key={status} className="flex items-center gap-2">
-                <span className="text-xs w-20 capitalize opacity-80">{status}</span>
+                <span className="text-xs w-20 opacity-80">{statusLabels[status]}</span>
                 <div className="flex-1 bg-slate-mid/10 rounded-full h-2.5 overflow-hidden">
                   <div
                     className={`h-full rounded-full ${statusColors[status]}`}
@@ -268,10 +277,10 @@ export default function Dashboard() {
                     onChange={(e) => updateStatus(o.id, e.target.value)}
                     className="text-xs border border-slate-mid/20 rounded-lg px-2 py-1 bg-white dark:bg-slate-mid"
                   >
-                    <option value="new">new</option>
-                    <option value="confirmed">confirmed</option>
-                    <option value="delivered">delivered</option>
-                    <option value="cancelled">cancelled</option>
+                    <option value="new">{t('status_new')}</option>
+                    <option value="confirmed">{t('status_confirmed')}</option>
+                    <option value="delivered">{t('status_delivered')}</option>
+                    <option value="cancelled">{t('status_cancelled')}</option>
                   </select>
                 </div>
 
