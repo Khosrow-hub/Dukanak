@@ -151,6 +151,18 @@ export default function Products() {
   const handleDelete = async (id: string) => {
     const confirmed = window.confirm(t('confirm_delete'))
     if (!confirmed) return
+
+    const target = products.find((p) => p.id === id)
+
+    if (target?.image_url) {
+      const marker = '/product_images/'
+      const idx = target.image_url.indexOf(marker)
+      if (idx !== -1) {
+        const filePath = target.image_url.slice(idx + marker.length)
+        await supabase.storage.from('product_images').remove([filePath])
+      }
+    }
+
     const { error: deleteError } = await supabase
       .from('products')
       .delete()
