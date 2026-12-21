@@ -14,6 +14,12 @@ function makeSlug(name: string) {
     .replace(/^-+|-+$/g, '')
 }
 
+function randomSlug(name: string) {
+  const base = makeSlug(name) || 'shop'
+  const suffix = Math.floor(1000 + Math.random() * 9000)
+  return `${base}-${suffix}`
+}
+
 export default function ShopSettings() {
   const navigate = useNavigate()
   const { t, i18n } = useTranslation()
@@ -57,7 +63,14 @@ export default function ShopSettings() {
 
   const handleNameBlur = () => {
     if (!slug && shopName) {
-      setSlug(makeSlug(shopName))
+      const base = makeSlug(shopName)
+      if (base) setSlug(base)
+    }
+  }
+
+  const handleGenerate = () => {
+    if (shopName.trim()) {
+      setSlug(randomSlug(shopName))
     }
   }
 
@@ -83,9 +96,13 @@ export default function ShopSettings() {
     setLoading(true)
     setError('')
 
-    const cleanSlug = slug.trim().toLowerCase()
+    let cleanSlug = slug.trim().toLowerCase()
+    if (!cleanSlug) {
+      cleanSlug = randomSlug(shopName)
+    }
+
     if (!/^[a-z0-9-]+$/.test(cleanSlug)) {
-      setError('Slug can only contain lowercase letters, numbers and hyphens')
+      setError('Link name is not valid')
       setLoading(false)
       return
     }
@@ -114,7 +131,11 @@ export default function ShopSettings() {
         .eq('id', shop.id)
 
       if (updateError) {
-        setError(updateError.message)
+        if (updateError.message.toLowerCase().includes('duplicate') || updateError.message.toLowerCase().includes('unique')) {
+          setError('This link name is already taken. Click Generate for a new one.')
+        } else {
+          setError(updateError.message)
+        }
         setLoading(false)
         return
       }
@@ -124,7 +145,11 @@ export default function ShopSettings() {
         .insert(payload)
 
       if (insertError) {
-        setError(insertError.message)
+        if (insertError.message.toLowerCase().includes('duplicate') || insertError.message.toLowerCase().includes('unique')) {
+          setError('This link name is already taken. Click Generate for a new one.')
+        } else {
+          setError(insertError.message)
+        }
         setLoading(false)
         return
       }
@@ -187,12 +212,6 @@ export default function ShopSettings() {
               value={walletNumber}
               onChange={(e) => setWalletNumber(e.target.value)}
             />
-            <Input
-              label={t('shop_link_slug')}
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
-              required
-            />
           </div>
 
           <Input
@@ -201,20 +220,41 @@ export default function ShopSettings() {
             onChange={(e) => setDescription(e.target.value)}
           />
 
-          {slug && (
-            <div className="border border-slate-mid/15 rounded-xl p-3 flex flex-col gap-2">
-              <p className="text-xs opacity-60">{t('your_shop_link')}:</p>
-              <p className="text-sm break-all font-medium">{shopUrl}</p>
-              <div className="flex gap-2">
-                <Button type="button" variant="secondary" onClick={handleCopy}>
-                  {copied ? t('copied') : t('copy_link')}
-                </Button>
-                <Button type="button" onClick={handleWhatsAppShare}>
-                  {t('share_on_whatsapp')}
-                </Button>
+          <div className="border border-slate-mid/15 rounded-xl p-3 flex flex-col gap-2">
+            <div className="flex items-end gap-2">
+              <div className="flex-1">
+                <label className="text-xs font-medium opacity-70">{t('shop_link_slug')}</label>
+                <input
+                  value={slug}
+                  readOnly
+                  className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-mid/20 bg-slate-mid/5 text-slate-mid dark:text-lime-pale text-sm"
+                />
               </div>
+              <button
+                type="button"
+                onClick={handleGenerate}
+                className="px-3 py-2 rounded-xl bg-slate-mid text-lime-pale text-xs font-bold hover:opacity-90"
+              >
+                Generate
+              </button>
             </div>
-          )}
+            <p className="text-[11px] opacity-50">{t('shop_link_hint')}</p>
+
+            {slug && (
+              <>
+                <p className="text-xs opacity-60 mt-1">{t('your_shop_link')}:</p>
+                <p className="text-sm break-all font-medium">{shopUrl}</p>
+                <div className="flex gap-2">
+                  <Button type="button" variant="secondary" onClick={handleCopy}>
+                    {copied ? t('copied') : t('copy_link')}
+                  </Button>
+                  <Button type="button" onClick={handleWhatsAppShare}>
+                    {t('share_on_whatsapp')}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
 
           <Button type="submit" disabled={loading}>
             {loading ? t('saving') : shop ? t('update_shop') : t('create_shop')}
