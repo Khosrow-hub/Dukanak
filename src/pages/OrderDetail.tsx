@@ -129,13 +129,6 @@ export default function OrderDetail() {
     )
   }
 
-  const statusLabels: Record<string, string> = {
-    new: t('status_new'),
-    confirmed: t('status_confirmed'),
-    delivered: t('status_delivered'),
-    cancelled: t('status_cancelled')
-  }
-
   return (
     <div className="max-w-3xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="flex items-center justify-between mb-4">
