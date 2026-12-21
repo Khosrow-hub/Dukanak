@@ -76,18 +76,47 @@ function Header() {
   }
 
   return (
-    <header className="bg-slate-mid text-lime-pale p-4 rounded-b-xl shadow-md flex items-center justify-between flex-wrap gap-2">
-      <h1 className="text-xl font-bold">Dukanak</h1>
-      <nav className="flex gap-4 text-sm items-center flex-wrap">
-        <Link to="/dashboard" className="hover:underline">{t('dashboard')}</Link>
-        <Link to="/products" className="hover:underline">{t('products')}</Link>
-        <Link to="/settings" className="hover:underline">{t('settings')}</Link>
-        <Link to={`/shop/${shop.slug}`} className="hover:underline">{t('view_shop')}</Link>
-        <LanguageToggle />
-        <button onClick={handleSignOut} className="hover:underline text-lime-soft font-bold">
-          {t('sign_out')}
-        </button>
-      </nav>
+    <header className="bg-slate-mid text-lime-pale shadow-md">
+      <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight">Dukanak</h1>
+
+        <nav className="flex items-center gap-1 text-sm flex-wrap">
+          <Link
+            to="/dashboard"
+            className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors"
+          >
+            {t('dashboard')}
+          </Link>
+          <Link
+            to="/products"
+            className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors"
+          >
+            {t('products')}
+          </Link>
+          <Link
+            to="/settings"
+            className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors"
+          >
+            {t('settings')}
+          </Link>
+          <Link
+            to={`/shop/${shop.slug}`}
+            className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors"
+          >
+            {t('view_shop')}
+          </Link>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <LanguageToggle />
+          <button
+            onClick={handleSignOut}
+            className="text-sm px-3 py-1.5 rounded-full bg-lime-soft text-ink-dark font-bold hover:opacity-90 transition-opacity"
+          >
+            {t('sign_out')}
+          </button>
+        </div>
+      </div>
     </header>
   )
 }
@@ -95,9 +124,9 @@ function Header() {
 export default function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col bg-lime-pale dark:bg-slate-mid">
         <Header />
-        <main className="flex-1 p-4">
+        <main className="flex-1 py-6 px-4">
           <AppRoutes />
         </main>
       </div>

@@ -104,7 +104,11 @@ export default function Dashboard() {
   const isRtl = i18n.language !== 'en'
 
   if (loading) {
-    return <div className="max-w-md mx-auto mt-6 p-6">{t('loading')}...</div>
+    return (
+      <div className="max-w-5xl mx-auto">
+        <p className="text-sm opacity-60">{t('loading')}...</p>
+      </div>
+    )
   }
 
   const revenue = orders
@@ -145,135 +149,152 @@ export default function Dashboard() {
 
   const statusColors: Record<string, string> = {
     new: 'bg-lime-soft',
-    confirmed: 'bg-slate-mid',
+    confirmed: 'bg-slate-mid/60',
     delivered: 'bg-lime-soft',
     cancelled: 'bg-red-400'
   }
 
+  const tile = 'bg-white dark:bg-ink-dark rounded-2xl border border-slate-mid/15 shadow-sm p-4'
+
   return (
-    <div className="max-w-md mx-auto mt-6 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10" dir={isRtl ? 'rtl' : 'ltr'}>
-      <h2 className="text-2xl font-bold mb-4 text-center">{t('dashboard')}</h2>
+    <div className="max-w-5xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-2xl font-bold">{t('dashboard')}</h2>
+      </div>
 
-      {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
+      {error && (
+        <div className="bg-red-50 text-red-600 p-3 rounded-xl mb-4 text-sm">{error}</div>
+      )}
 
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        <div className="border border-slate-mid/10 rounded-lg p-3">
-          <p className="text-xs opacity-60">{t('revenue')} ({t('afn')})</p>
-          <p className="text-lg font-bold">{revenue}</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+        <div className={tile}>
+          <p className="text-xs opacity-60">{t('revenue')}</p>
+          <p className="text-2xl font-bold mt-1">{revenue}</p>
+          <p className="text-xs opacity-60">{t('afn')}</p>
         </div>
-        <div className="border border-slate-mid/10 rounded-lg p-3">
+        <div className={tile}>
           <p className="text-xs opacity-60">{t('orders')}</p>
-          <p className="text-lg font-bold">{orders.length}</p>
+          <p className="text-2xl font-bold mt-1">{orders.length}</p>
         </div>
-        <div className="border border-slate-mid/10 rounded-lg p-3">
+        <div className={tile}>
           <p className="text-xs opacity-60">{t('new_orders')}</p>
-          <p className="text-lg font-bold">{newCount}</p>
+          <p className="text-2xl font-bold mt-1">{newCount}</p>
         </div>
-        <div className="border border-slate-mid/10 rounded-lg p-3">
+        <div className={tile}>
           <p className="text-xs opacity-60">{t('products')}</p>
-          <p className="text-lg font-bold">{productCount}</p>
+          <p className="text-2xl font-bold mt-1">{productCount}</p>
         </div>
       </div>
 
-      <h3 className="text-lg font-bold mb-2">{t('sales_last_7_days')}</h3>
-      <div className="border border-slate-mid/10 rounded-lg p-3 mb-6">
-        <div className="flex items-end justify-between h-32 gap-1">
-          {last7Days.map((d) => (
-            <div key={d.key} className="flex flex-col items-center flex-1 h-full justify-end">
-              <div
-                className="w-full bg-lime-soft rounded-t"
-                style={{ height: `${Math.max((d.total / maxDay) * 100, 2)}%` }}
-                title={`${d.total} ${t('afn')}`}
-              />
-              <span className="text-[10px] opacity-60 mt-1">{d.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <h3 className="text-lg font-bold mb-2">{t('order_status')}</h3>
-      <div className="border border-slate-mid/10 rounded-lg p-3 mb-6 flex flex-col gap-2">
-        {Object.entries(statusCounts).map(([status, count]) => (
-          <div key={status} className="flex items-center gap-2">
-            <span className="text-xs w-20 capitalize">{status}</span>
-            <div className="flex-1 bg-slate-mid/10 rounded h-4 overflow-hidden">
-              <div
-                className={`h-full ${statusColors[status]}`}
-                style={{ width: `${orders.length ? (count / orders.length) * 100 : 0}%` }}
-              />
-            </div>
-            <span className="text-xs w-6 text-right">{count}</span>
-          </div>
-        ))}
-      </div>
-
-      <h3 className="text-lg font-bold mb-2">{t('top_products')}</h3>
-      <div className="border border-slate-mid/10 rounded-lg p-3 mb-6 flex flex-col gap-2">
-        {topProducts.length === 0 ? (
-          <p className="text-xs opacity-60">{t('no_products_yet')}</p>
-        ) : (
-          topProducts.map(([name, qty]) => (
-            <div key={name} className="flex items-center gap-2">
-              <span className="text-xs w-24 truncate">{name}</span>
-              <div className="flex-1 bg-slate-mid/10 rounded h-4 overflow-hidden">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+        <div className={`${tile} md:col-span-2`}>
+          <p className="text-sm font-bold mb-3">{t('sales_last_7_days')}</p>
+          <div className="flex items-end justify-between h-36 gap-2">
+            {last7Days.map((d) => (
+              <div key={d.key} className="flex flex-col items-center flex-1 h-full justify-end">
                 <div
-                  className="h-full bg-lime-soft"
-                  style={{ width: `${(qty / maxProductSales) * 100}%` }}
+                  className="w-full bg-lime-soft rounded-t-lg transition-all"
+                  style={{ height: `${Math.max((d.total / maxDay) * 100, 3)}%` }}
+                  title={`${d.total} ${t('afn')}`}
                 />
+                <span className="text-[10px] opacity-60 mt-1.5">{d.label}</span>
               </div>
-              <span className="text-xs w-6 text-right">{qty}</span>
+            ))}
+          </div>
+        </div>
+
+        <div className={tile}>
+          <p className="text-sm font-bold mb-3">{t('order_status')}</p>
+          <div className="flex flex-col gap-2.5">
+            {Object.entries(statusCounts).map(([status, count]) => (
+              <div key={status} className="flex items-center gap-2">
+                <span className="text-xs w-20 capitalize opacity-80">{status}</span>
+                <div className="flex-1 bg-slate-mid/10 rounded-full h-2.5 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full ${statusColors[status]}`}
+                    style={{ width: `${orders.length ? (count / orders.length) * 100 : 0}%` }}
+                  />
+                </div>
+                <span className="text-xs w-5 text-end font-medium">{count}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+        <div className={tile}>
+          <p className="text-sm font-bold mb-3">{t('top_products')}</p>
+          {topProducts.length === 0 ? (
+            <p className="text-xs opacity-60">{t('no_products_yet')}</p>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {topProducts.map(([name, qty]) => (
+                <div key={name} className="flex items-center gap-2">
+                  <span className="text-xs w-24 truncate">{name}</span>
+                  <div className="flex-1 bg-slate-mid/10 rounded-full h-2.5 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-lime-soft"
+                      style={{ width: `${(qty / maxProductSales) * 100}%` }}
+                    />
+                  </div>
+                  <span className="text-xs w-5 text-end font-medium">{qty}</span>
+                </div>
+              ))}
             </div>
-          ))
+          )}
+        </div>
+      </div>
+
+      <div className={tile}>
+        <p className="text-sm font-bold mb-3">{t('orders')}</p>
+
+        {orders.length === 0 ? (
+          <p className="text-sm opacity-60 text-center py-4">{t('no_products_yet')}</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {orders.map((o) => (
+              <div
+                key={o.id}
+                className="border border-slate-mid/15 rounded-xl p-3 flex flex-col gap-2"
+              >
+                <div className="flex justify-between items-start gap-2">
+                  <div>
+                    <p className="font-bold">{o.buyer_name}</p>
+                    <p className="text-xs opacity-60">{o.buyer_phone}</p>
+                  </div>
+                  <select
+                    value={o.status}
+                    onChange={(e) => updateStatus(o.id, e.target.value)}
+                    className="text-xs border border-slate-mid/20 rounded-lg px-2 py-1 bg-white dark:bg-slate-mid"
+                  >
+                    <option value="new">new</option>
+                    <option value="confirmed">confirmed</option>
+                    <option value="delivered">delivered</option>
+                    <option value="cancelled">cancelled</option>
+                  </select>
+                </div>
+
+                <p className="text-xs">{o.city}, {o.address}</p>
+                {o.notes && <p className="text-xs opacity-70">{t('notes')}: {o.notes}</p>}
+                <p className="text-xs opacity-70">
+                  {t('payment')}: {o.payment_method === 'cash' ? t('cash_on_delivery') : t('wallet_transfer')}
+                </p>
+
+                <div className="border-t border-slate-mid/10 pt-2">
+                  {(itemsByOrder[o.id] || []).map((it) => (
+                    <p key={it.id} className="text-xs">
+                      {it.product_name_snapshot} x{it.quantity} = {it.price_snapshot * it.quantity} {t('afn')}
+                    </p>
+                  ))}
+                </div>
+
+                <p className="font-bold text-sm text-end">{o.total} {t('afn')}</p>
+              </div>
+            ))}
+          </div>
         )}
       </div>
-
-      <h3 className="text-lg font-bold mb-2">{t('orders')}</h3>
-
-      {orders.length === 0 ? (
-        <p className="text-sm opacity-60 text-center">{t('no_products_yet')}</p>
-      ) : (
-        <div className="flex flex-col gap-4">
-          {orders.map((o) => (
-            <div
-              key={o.id}
-              className="border border-slate-mid/10 rounded-lg p-3 flex flex-col gap-2"
-            >
-              <div className="flex justify-between items-start">
-                <div>
-                  <p className="font-bold">{o.buyer_name}</p>
-                  <p className="text-xs opacity-60">{o.buyer_phone}</p>
-                </div>
-                <select
-                  value={o.status}
-                  onChange={(e) => updateStatus(o.id, e.target.value)}
-                  className="text-xs border rounded px-2 py-1 bg-white dark:bg-ink-dark"
-                >
-                  <option value="new">new</option>
-                  <option value="confirmed">confirmed</option>
-                  <option value="delivered">delivered</option>
-                  <option value="cancelled">cancelled</option>
-                </select>
-              </div>
-
-              <p className="text-xs">{o.city}, {o.address}</p>
-              {o.notes && <p className="text-xs opacity-70">{t('notes')}: {o.notes}</p>}
-              <p className="text-xs opacity-70">
-                {t('payment')}: {o.payment_method === 'cash' ? t('cash_on_delivery') : t('wallet_transfer')}
-              </p>
-
-              <div className="border-t border-slate-mid/10 pt-2">
-                {(itemsByOrder[o.id] || []).map((it) => (
-                  <p key={it.id} className="text-xs">
-                    {it.product_name_snapshot} x{it.quantity} = {it.price_snapshot * it.quantity} {t('afn')}
-                  </p>
-                ))}
-              </div>
-
-              <p className="font-bold text-sm text-right">{o.total} {t('afn')}</p>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   )
 }

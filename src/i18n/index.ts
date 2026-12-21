@@ -1,8 +1,92 @@
-
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import fa from './fa.json'
 import ps from './ps.json'
+
+const en = {
+  welcome: 'Welcome to Dukanak',
+  shop: 'Shop',
+  products: 'Products',
+  out_of_stock: 'Out of stock',
+  in_stock: 'In stock',
+  no_products: 'No products added yet',
+  no_image: 'No image',
+  back: 'Back',
+  city: 'City',
+  description: 'Description',
+  price: 'Price',
+  afn: 'AFN',
+  cart: 'Cart',
+  empty_cart: 'Your cart is empty',
+  checkout: 'Checkout',
+  total: 'Total',
+  go_to_checkout: 'Go to Checkout',
+  name: 'Name',
+  phone: 'Phone',
+  address: 'Address',
+  notes: 'Notes',
+  payment: 'Payment',
+  cash_on_delivery: 'Cash on delivery',
+  wallet_transfer: 'Wallet transfer',
+  place_order: 'Place Order',
+  placing_order: 'Placing order...',
+  order_placed: 'Order placed',
+  order_number: 'Order number',
+  back_to_shop: 'Back to shop',
+  add_to_cart: 'Add to cart',
+  cart_label: 'Cart',
+  product_not_found: 'Product not found',
+  dashboard: 'Dashboard',
+  settings: 'Settings',
+  sign_out: 'Sign out',
+  add_product: 'Add Product',
+  update_product: 'Update Product',
+  cancel_edit: 'Cancel Edit',
+  price_afn: 'Price AFN',
+  category: 'Category',
+  stock_quantity: 'Stock Quantity',
+  photo: 'Photo',
+  edit: 'Edit',
+  delete: 'Delete',
+  your_products: 'Your Products',
+  no_products_yet: 'No products yet',
+  stock: 'Stock',
+  login: 'Login',
+  register: 'Register',
+  email: 'Email',
+  password: 'Password',
+  shop_name: 'Shop Name',
+  local_name: 'Local Name',
+  whatsapp_number: 'WhatsApp Number',
+  wallet_number: 'Wallet Number',
+  shop_link_slug: 'Shop Link Slug',
+  copy_link: 'Copy Link',
+  copied: 'Copied',
+  share_on_whatsapp: 'Share on WhatsApp',
+  create_shop: 'Create Shop',
+  update_shop: 'Update Shop',
+  orders: 'Orders',
+  revenue: 'Revenue',
+  new_orders: 'New orders',
+  sales_last_7_days: 'Sales last 7 days',
+  order_status: 'Order status',
+  top_products: 'Top products',
+  saving: 'Saving...',
+  loading: 'Loading',
+  view_shop: 'View Shop',
+  shop_settings: 'Shop Settings',
+  already_have_account: 'Already have an account?',
+  no_account: 'Do not have an account?',
+  login_here: 'Login here',
+  register_here: 'Register here',
+  create_your_shop: 'Create your shop',
+  login_to_dukanak: 'Login to Dukanak',
+  logging_in: 'Logging in...',
+  creating_account: 'Creating account...',
+  confirm_delete: 'Delete this product? This cannot be undone.',
+  your_shop_link: 'Your shop link',
+  will_be: 'will be'
+}
 
 const setDirection = (lng: string) => {
   const dir = lng === 'en' ? 'ltr' : 'rtl'
@@ -16,11 +100,7 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: {
-        translation: {
-          welcome: 'Welcome to Dukanak'
-        }
-      },
+      en: { translation: en },
       fa: { translation: fa },
       ps: { translation: ps }
     },

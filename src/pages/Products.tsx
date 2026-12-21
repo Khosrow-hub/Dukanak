@@ -163,66 +163,95 @@ export default function Products() {
   }
 
   const isRtl = i18n.language !== 'en'
+  const tile = 'bg-white dark:bg-ink-dark rounded-2xl border border-slate-mid/15 shadow-sm p-4'
 
   return (
-    <div className="max-w-md mx-auto mt-6 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10" dir={isRtl ? 'rtl' : 'ltr'}>
-      <h2 className="text-2xl font-bold mb-4 text-center">{t('products')}</h2>
+    <div className="max-w-3xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
+      <h2 className="text-2xl font-bold mb-4">{t('products')}</h2>
 
-      {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
-
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 mb-8 border-b pb-6">
-        <Input label={t('name')} value={name} onChange={(e) => setName(e.target.value)} required />
-        <Input label={t('price_afn')} type="number" value={price} onChange={(e) => setPrice(e.target.value)} required />
-        <Input label={t('description')} value={description} onChange={(e) => setDescription(e.target.value)} />
-        <Input label={t('category')} value={category} onChange={(e) => setCategory(e.target.value)} />
-        <Input label={t('stock_quantity')} type="number" min="0" value={stockQuantity} onChange={(e) => setStockQuantity(e.target.value)} required />
-
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">{t('photo')}</label>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-            className="text-sm"
-          />
-        </div>
-
-        <Button type="submit" disabled={saving}>
-          {saving ? t('saving') : editingId ? t('update_product') : t('add_product')}
-        </Button>
-        {editingId && (
-          <Button type="button" variant="secondary" onClick={resetForm}>
-            {t('cancel_edit')}
-          </Button>
-        )}
-      </form>
-
-      <h3 className="text-lg font-bold mb-3">{t('your_products')} ({products.length})</h3>
-      {loading ? (
-        <p>{t('loading')}...</p>
-      ) : products.length === 0 ? (
-        <p className="text-sm opacity-60">{t('no_products_yet')}</p>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {products.map((p) => (
-            <div key={p.id} className="border border-slate-mid/10 rounded-lg p-3 flex gap-3 items-start">
-              {p.image_url && (
-                <img src={p.image_url} alt={p.name} className="w-16 h-16 object-cover rounded" />
-              )}
-              <div className="flex-1">
-                <p className="font-bold">{p.name}</p>
-                <p className="text-sm">{p.price_afn} {t('afn')}</p>
-                {p.category && <p className="text-xs opacity-60">{p.category}</p>}
-                <p className="text-xs opacity-60">{t('stock')}: {p.stock_quantity}</p>
-              </div>
-              <div className="flex flex-col gap-1">
-                <button onClick={() => startEdit(p)} className="text-xs text-lime-soft font-bold">{t('edit')}</button>
-                <button onClick={() => handleDelete(p.id)} className="text-xs text-red-600">{t('delete')}</button>
-              </div>
-            </div>
-          ))}
-        </div>
+      {error && (
+        <div className="bg-red-50 text-red-600 p-3 rounded-xl mb-4 text-sm">{error}</div>
       )}
+
+      <div className={`${tile} mb-4`}>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input label={t('name')} value={name} onChange={(e) => setName(e.target.value)} required />
+            <Input label={t('price_afn')} type="number" value={price} onChange={(e) => setPrice(e.target.value)} required />
+            <Input label={t('category')} value={category} onChange={(e) => setCategory(e.target.value)} />
+            <Input label={t('stock_quantity')} type="number" min="0" value={stockQuantity} onChange={(e) => setStockQuantity(e.target.value)} required />
+          </div>
+
+          <Input label={t('description')} value={description} onChange={(e) => setDescription(e.target.value)} />
+
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium opacity-70">{t('photo')}</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+              className="text-sm"
+            />
+          </div>
+
+          <div className="flex gap-2">
+            <Button type="submit" disabled={saving}>
+              {saving ? t('saving') : editingId ? t('update_product') : t('add_product')}
+            </Button>
+            {editingId && (
+              <Button type="button" variant="secondary" onClick={resetForm}>
+                {t('cancel_edit')}
+              </Button>
+            )}
+          </div>
+        </form>
+      </div>
+
+      <div className={tile}>
+        <h3 className="text-lg font-bold mb-3">{t('your_products')} ({products.length})</h3>
+        {loading ? (
+          <p className="text-sm opacity-60">{t('loading')}...</p>
+        ) : products.length === 0 ? (
+          <p className="text-sm opacity-60">{t('no_products_yet')}</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {products.map((p) => (
+              <div
+                key={p.id}
+                className="border border-slate-mid/15 rounded-xl p-3 flex gap-3 items-start"
+              >
+                {p.image_url && (
+                  <img
+                    src={p.image_url}
+                    alt={p.name}
+                    className="w-16 h-16 object-cover rounded-lg"
+                  />
+                )}
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold truncate">{p.name}</p>
+                  <p className="text-sm">{p.price_afn} {t('afn')}</p>
+                  {p.category && <p className="text-xs opacity-60">{p.category}</p>}
+                  <p className="text-xs opacity-60">{t('stock')}: {p.stock_quantity}</p>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <button
+                    onClick={() => startEdit(p)}
+                    className="text-xs text-lime-soft font-bold"
+                  >
+                    {t('edit')}
+                  </button>
+                  <button
+                    onClick={() => handleDelete(p.id)}
+                    className="text-xs text-red-600"
+                  >
+                    {t('delete')}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

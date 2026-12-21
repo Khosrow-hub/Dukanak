@@ -21,6 +21,7 @@ export default function ShopSettings() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [checking, setChecking] = useState(true)
 
   const [shopName, setShopName] = useState('')
   const [shopNameLocal, setShopNameLocal] = useState('')
@@ -29,6 +30,18 @@ export default function ShopSettings() {
   const [whatsappNumber, setWhatsappNumber] = useState('')
   const [walletNumber, setWalletNumber] = useState('')
   const [slug, setSlug] = useState('')
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data } = await supabase.auth.getUser()
+      if (!data.user) {
+        navigate('/login')
+        return
+      }
+      setChecking(false)
+    }
+    checkAuth()
+  }, [navigate])
 
   useEffect(() => {
     if (shop) {
@@ -79,8 +92,7 @@ export default function ShopSettings() {
 
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      setError('You are not logged in')
-      setLoading(false)
+      navigate('/login')
       return
     }
 
@@ -125,75 +137,90 @@ export default function ShopSettings() {
 
   const isRtl = i18n.language !== 'en'
 
+  if (checking) {
+    return (
+      <div className="max-w-3xl mx-auto">
+        <p className="text-sm opacity-60">{t('loading')}...</p>
+      </div>
+    )
+  }
+
   return (
-    <div className="max-w-md mx-auto mt-6 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10" dir={isRtl ? 'rtl' : 'ltr'}>
-      <h2 className="text-2xl font-bold mb-6 text-center">{t('shop_settings')}</h2>
+    <div className="max-w-3xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
+      <h2 className="text-2xl font-bold mb-4">{t('shop_settings')}</h2>
 
-      {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
+      {error && (
+        <div className="bg-red-50 text-red-600 p-3 rounded-xl mb-4 text-sm">{error}</div>
+      )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input
-          label={t('shop_name')}
-          value={shopName}
-          onChange={(e) => setShopName(e.target.value)}
-          onBlur={handleNameBlur}
-          required
-        />
-        <Input
-          label={t('local_name')}
-          value={shopNameLocal}
-          onChange={(e) => setShopNameLocal(e.target.value)}
-          required
-        />
-        <Input
-          label={t('city')}
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-          required
-        />
-        <Input
-          label={t('description')}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <Input
-          label={t('whatsapp_number')}
-          type="tel"
-          value={whatsappNumber}
-          onChange={(e) => setWhatsappNumber(e.target.value)}
-          required
-        />
-        <Input
-          label={t('wallet_number')}
-          value={walletNumber}
-          onChange={(e) => setWalletNumber(e.target.value)}
-        />
-        <Input
-          label={t('shop_link_slug')}
-          value={slug}
-          onChange={(e) => setSlug(e.target.value)}
-          required
-        />
-
-        {slug && (
-          <div className="border border-slate-mid/10 rounded-lg p-3 flex flex-col gap-2">
-            <p className="text-xs opacity-60">{t('your_shop_link')}:</p>
-            <p className="text-sm break-all">{shopUrl}</p>
-            <div className="flex gap-2">
-              <Button type="button" variant="secondary" onClick={handleCopy}>
-                {copied ? t('copied') : t('copy_link')}
-              </Button>
-              <Button type="button" onClick={handleWhatsAppShare}>
-                {t('share_on_whatsapp')}
-              </Button>
-            </div>
+      <div className="bg-white dark:bg-ink-dark rounded-2xl border border-slate-mid/15 shadow-sm p-6">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input
+              label={t('shop_name')}
+              value={shopName}
+              onChange={(e) => setShopName(e.target.value)}
+              onBlur={handleNameBlur}
+              required
+            />
+            <Input
+              label={t('local_name')}
+              value={shopNameLocal}
+              onChange={(e) => setShopNameLocal(e.target.value)}
+              required
+            />
+            <Input
+              label={t('city')}
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              required
+            />
+            <Input
+              label={t('whatsapp_number')}
+              type="tel"
+              value={whatsappNumber}
+              onChange={(e) => setWhatsappNumber(e.target.value)}
+              required
+            />
+            <Input
+              label={t('wallet_number')}
+              value={walletNumber}
+              onChange={(e) => setWalletNumber(e.target.value)}
+            />
+            <Input
+              label={t('shop_link_slug')}
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              required
+            />
           </div>
-        )}
 
-        <Button type="submit" disabled={loading}>
-          {loading ? t('saving') : shop ? t('update_shop') : t('create_shop')}
-        </Button>
-      </form>
+          <Input
+            label={t('description')}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+
+          {slug && (
+            <div className="border border-slate-mid/15 rounded-xl p-3 flex flex-col gap-2">
+              <p className="text-xs opacity-60">{t('your_shop_link')}:</p>
+              <p className="text-sm break-all font-medium">{shopUrl}</p>
+              <div className="flex gap-2">
+                <Button type="button" variant="secondary" onClick={handleCopy}>
+                  {copied ? t('copied') : t('copy_link')}
+                </Button>
+                <Button type="button" onClick={handleWhatsAppShare}>
+                  {t('share_on_whatsapp')}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <Button type="submit" disabled={loading}>
+            {loading ? t('saving') : shop ? t('update_shop') : t('create_shop')}
+          </Button>
+        </form>
+      </div>
     </div>
   )
 }
