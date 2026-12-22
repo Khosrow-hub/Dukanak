@@ -19,7 +19,7 @@
   "name": "نوم",
   "phone": "د تلیفون شمیره",
   "address": "پته",
-  "notes": "یادښت",
+  "notes": "یادداشت",
   "payment": "د تادیې طریقه",
   "cash_on_delivery": "په ځای کې تادیه",
   "wallet_transfer": "بټوې ته لیږد",
@@ -117,5 +117,12 @@
   "payment_status": "حالت",
   "status_pending": "په تمه",
   "status_approved": "تایید شوی",
-  "status_rejected": "رد شوی"
+  "status_rejected": "رد شوی",
+  "customers": "پیرودونکي",
+  "customer_orders": "د امرونو شمیر",
+  "total_spent": "ټول لګښت",
+  "last_order": "وروستی امر",
+  "no_customers": "لا تر اوسه پیرودونکي نه لرئ",
+  "view_orders": "امرونه وګورئ",
+  "copy_phone": "شمیره کاپي کړئ"
 }

@@ -18,6 +18,7 @@ import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Upgrade from './pages/Upgrade'
 import Admin from './pages/Admin'
+import Customers from './pages/Customers'
 import LanguageToggle from './components/LanguageToggle'
 
 function AppRoutes() {
@@ -61,6 +62,7 @@ function AppRoutes() {
       <Route path="/settings" element={<ShopSettings />} />
       <Route path="/upgrade" element={shop ? <Upgrade /> : <Navigate to="/settings" />} />
       <Route path="/products" element={shop ? <Products /> : <Navigate to="/settings" />} />
+      <Route path="/customers" element={shop ? <Customers /> : <Navigate to="/settings" />} />
       <Route path="/orders/:id" element={shop ? <OrderDetail /> : <Navigate to="/settings" />} />
       <Route path="/dashboard" element={shop ? <Dashboard /> : <Navigate to="/settings" />} />
       <Route path="/admin" element={shop ? <Admin /> : <Navigate to="/settings" />} />
@@ -105,6 +107,9 @@ function Header() {
           </Link>
           <Link to="/products" className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors">
             {t('products')}
+          </Link>
+          <Link to="/customers" className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors">
+            {t('customers')}
           </Link>
           <Link to="/settings" className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors">
             {t('settings')}

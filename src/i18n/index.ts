@@ -122,7 +122,14 @@ const en = {
   payment_status: 'Status',
   status_pending: 'Pending',
   status_approved: 'Approved',
-  status_rejected: 'Rejected'
+  status_rejected: 'Rejected',
+  customers: 'Customers',
+  customer_orders: 'Orders',
+  total_spent: 'Total spent',
+  last_order: 'Last order',
+  no_customers: 'No customers yet',
+  view_orders: 'View orders',
+  copy_phone: 'Copy phone'
 }
 
 const setDirection = (lng: string) => {

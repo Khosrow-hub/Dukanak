@@ -117,5 +117,12 @@
   "payment_status": "وضعیت",
   "status_pending": "در انتظار",
   "status_approved": "تایید شده",
-  "status_rejected": "رد شده"
+  "status_rejected": "رد شده",
+  "customers": "مشتریان",
+  "customer_orders": "تعداد سفارش",
+  "total_spent": "مجموع خرید",
+  "last_order": "آخرین سفارش",
+  "no_customers": "هنوز مشتری ندارید",
+  "view_orders": "مشاهده سفارش‌ها",
+  "copy_phone": "کاپی شماره"
 }
