@@ -113,14 +113,25 @@ export default function Products() {
   }
 
   const handleDeleteCategory = async (id: string) => {
+    const target = categories.find((c) => c.id === id)
+    if (!target) return
+
+    await supabase
+      .from('products')
+      .update({ category: null })
+      .eq('shop_id', target.shop_id)
+      .eq('category', target.name)
+
     const { error: delError } = await supabase
       .from('categories')
       .delete()
       .eq('id', id)
+
     if (delError) {
       setError(delError.message)
     } else {
       await loadCategories()
+      await loadProducts()
     }
   }
 

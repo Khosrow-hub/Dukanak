@@ -127,5 +127,7 @@
   "copy_phone": "شمیره کاپي کړئ",
   "search_products": "توکي ولټوئ",
   "all_categories": "ټولې کټګورۍ",
-  "no_match": "کوم توکی سمون نه لري"
+  "no_match": "کوم توکی سمون نه لري",
+  "low_stock": "کم سټاک", 
+  "no_low_stock": "د ټولو توکو سټاک ښه دی"
 }

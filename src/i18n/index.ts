@@ -132,7 +132,9 @@ const en = {
   copy_phone: 'Copy phone',
   search_products: 'Search products',
   all_categories: 'All categories',
-  no_match: 'No products match'
+  no_match: 'No products match',
+  low_stock: "Low stock",
+  no_low_stock: "All products well stocked"
 }
 
 const setDirection = (lng: string) => {

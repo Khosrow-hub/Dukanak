@@ -26,6 +26,12 @@ interface OrderItem {
   quantity: number
 }
 
+interface LowStockProduct {
+  id: string
+  name: string
+  stock_quantity: number
+}
+
 const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
 
 export default function Dashboard() {
@@ -34,6 +40,7 @@ export default function Dashboard() {
   const [orders, setOrders] = useState<Order[]>([])
   const [itemsByOrder, setItemsByOrder] = useState<Record<string, OrderItem[]>>({})
   const [productCount, setProductCount] = useState(0)
+  const [lowStock, setLowStock] = useState<LowStockProduct[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -47,6 +54,14 @@ export default function Dashboard() {
       .select('*', { count: 'exact', head: true })
       .eq('shop_id', shop.id)
     setProductCount(pCount || 0)
+
+    const { data: lowData } = await supabase
+      .from('products')
+      .select('id, name, stock_quantity')
+      .eq('shop_id', shop.id)
+      .lt('stock_quantity', 5)
+      .order('stock_quantity', { ascending: true })
+    setLowStock(lowData || [])
 
     const { data: orderData, error: orderError } = await supabase
       .from('orders')
@@ -266,6 +281,22 @@ export default function Dashboard() {
             </div>
           )}
         </div>
+
+        <div className={tile}>
+          <p className="text-sm font-bold mb-3">{t('low_stock')}</p>
+          {lowStock.length === 0 ? (
+            <p className="text-xs opacity-60">{t('no_low_stock')}</p>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              {lowStock.map((p) => (
+                <div key={p.id} className="flex justify-between text-xs">
+                  <span className="truncate">{p.name}</span>
+                  <span className="text-red-500 font-bold">{p.stock_quantity}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className={tile}>
@@ -316,7 +347,7 @@ export default function Dashboard() {
                     to={`/orders/${o.id}`}
                     className="text-xs text-lime-soft font-bold"
                   >
-                    View
+                    {t('view_orders')}
                   </Link>
                   <p className="font-bold text-sm">{o.total} {t('afn')}</p>
                 </div>
