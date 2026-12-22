@@ -22,9 +22,10 @@ interface ShopState {
   setShop: (shop: Shop | null) => void
   fetchShop: (userId: string) => Promise<void>
   clearShop: () => void
+  effectivePlan: () => string
 }
 
-export const useShopStore = create<ShopState>((set) => ({
+export const useShopStore = create<ShopState>((set, get) => ({
   shop: null,
   isLoading: true,
   setShop: (shop) => set({ shop }),
@@ -43,4 +44,12 @@ export const useShopStore = create<ShopState>((set) => ({
     }
   },
   clearShop: () => set({ shop: null, isLoading: false }),
+  effectivePlan: () => {
+    const shop = get().shop
+    if (!shop) return 'free'
+    if (shop.plan_expires_at && new Date(shop.plan_expires_at) < new Date()) {
+      return 'free'
+    }
+    return shop.plan || 'free'
+  }
 }))

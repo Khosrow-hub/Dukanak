@@ -9,9 +9,9 @@ import { Button } from '../components/ui/Button'
 const PLATFORM_WALLET = 'SET_YOUR_WALLET_HERE'
 
 const PLANS = [
-  { code: 'free', price: 0 },
-  { code: 'pro', price: 399 },
-  { code: 'business', price: 899 }
+  { code: 'free', price: 0, limit: '20' },
+  { code: 'pro', price: 399, limit: '200' },
+  { code: 'business', price: 899, limit: 'unlimited' }
 ]
 
 interface PaymentRow {
@@ -25,7 +25,7 @@ interface PaymentRow {
 
 export default function Upgrade() {
   const { t, i18n } = useTranslation()
-  const { shop } = useShopStore()
+  const { shop, effectivePlan } = useShopStore()
   const [selectedPlan, setSelectedPlan] = useState<'pro' | 'business'>('pro')
   const [reference, setReference] = useState('')
   const [saving, setSaving] = useState(false)
@@ -103,7 +103,7 @@ export default function Upgrade() {
     return t('status_pending')
   }
 
-  const currentPlan = shop?.plan || 'free'
+  const currentPlan = effectivePlan()
 
   return (
     <div className="max-w-5xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
@@ -131,6 +131,9 @@ export default function Upgrade() {
               {p.price === 0 ? t('plan_free') : `${p.price} ${t('afn')}`}
             </p>
             {p.price > 0 && <p className="text-xs opacity-60">{t('per_month')}</p>}
+            <p className="text-xs opacity-70 mt-2">
+              {p.limit === 'unlimited' ? 'Unlimited products' : `Up to ${p.limit} products`}
+            </p>
           </div>
         ))}
       </div>
@@ -161,7 +164,7 @@ export default function Upgrade() {
                   selectedPlan === 'pro' ? 'bg-lime-soft text-ink-dark font-bold border-lime-soft' : 'border-slate-mid/20'
                 }`}
               >
-                {t('plan_pro')} ({399} {t('afn')})
+                {t('plan_pro')} (399 {t('afn')})
               </button>
               <button
                 type="button"
@@ -170,7 +173,7 @@ export default function Upgrade() {
                   selectedPlan === 'business' ? 'bg-lime-soft text-ink-dark font-bold border-lime-soft' : 'border-slate-mid/20'
                 }`}
               >
-                {t('plan_business')} ({899} {t('afn')})
+                {t('plan_business')} (899 {t('afn')})
               </button>
             </div>
 

@@ -14,6 +14,7 @@ interface Shop {
   city: string
   whatsapp_number: string
   wallet_number: string | null
+  is_suspended: boolean
 }
 
 interface Product {
@@ -61,6 +62,11 @@ export default function Storefront() {
 
       setShop(shopData)
 
+      if (shopData.is_suspended) {
+        setLoading(false)
+        return
+      }
+
       const { data: productData, error: productError } = await supabase
         .from('products')
         .select('*')
@@ -87,6 +93,14 @@ export default function Storefront() {
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 text-center">
         <p>{error || 'Shop not found'}</p>
         <Link to="/login" className="text-lime-soft font-bold">{t('back')}</Link>
+      </div>
+    )
+  }
+
+  if (shop.is_suspended) {
+    return (
+      <div className="min-h-screen bg-lime-pale dark:bg-slate-mid flex flex-col items-center justify-center gap-4 p-4 text-center">
+        <p className="text-lg font-bold">This shop is temporarily unavailable</p>
       </div>
     )
   }

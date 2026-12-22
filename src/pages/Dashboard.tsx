@@ -29,7 +29,7 @@ interface OrderItem {
 const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
 
 export default function Dashboard() {
-  const { shop } = useShopStore()
+  const { shop, effectivePlan } = useShopStore()
   const { t, i18n } = useTranslation()
   const [orders, setOrders] = useState<Order[]>([])
   const [itemsByOrder, setItemsByOrder] = useState<Record<string, OrderItem[]>>({})
@@ -166,10 +166,22 @@ export default function Dashboard() {
 
   const tile = 'bg-white dark:bg-ink-dark rounded-2xl border border-slate-mid/15 shadow-sm p-4'
 
+  const planNames: Record<string, string> = {
+    free: t('plan_free'),
+    pro: t('plan_pro'),
+    business: t('plan_business')
+  }
+
   return (
     <div className="max-w-5xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-2xl font-bold">{t('dashboard')}</h2>
+        <Link
+          to="/upgrade"
+          className="text-xs px-3 py-1 rounded-full bg-lime-soft text-ink-dark font-bold"
+        >
+          {planNames[effectivePlan()] || 'Free'}
+        </Link>
       </div>
 
       {error && (
