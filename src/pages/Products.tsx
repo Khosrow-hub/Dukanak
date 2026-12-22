@@ -18,10 +18,17 @@ interface Product {
   stock_quantity: number
 }
 
+interface Category {
+  id: string
+  shop_id: string
+  name: string
+}
+
 export default function Products() {
   const { shop } = useShopStore()
   const { t, i18n } = useTranslation()
   const [products, setProducts] = useState<Product[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -31,6 +38,7 @@ export default function Products() {
   const [description, setDescription] = useState('')
   const [price, setPrice] = useState('')
   const [category, setCategory] = useState('')
+  const [newCategory, setNewCategory] = useState('')
   const [stockQuantity, setStockQuantity] = useState('1')
   const [imageFile, setImageFile] = useState<File | null>(null)
 
@@ -51,8 +59,19 @@ export default function Products() {
     setLoading(false)
   }
 
+  const loadCategories = async () => {
+    if (!shop) return
+    const { data } = await supabase
+      .from('categories')
+      .select('*')
+      .eq('shop_id', shop.id)
+      .order('name')
+    setCategories(data || [])
+  }
+
   useEffect(() => {
     loadProducts()
+    loadCategories()
   }, [shop])
 
   const resetForm = () => {
@@ -73,6 +92,36 @@ export default function Products() {
     setCategory(p.category || '')
     setStockQuantity(String(p.stock_quantity ?? 1))
     setImageFile(null)
+  }
+
+  const handleAddCategory = async () => {
+    if (!shop) return
+    const clean = newCategory.trim()
+    if (!clean) return
+    const { error: insertError } = await supabase
+      .from('categories')
+      .insert({ shop_id: shop.id, name: clean })
+    if (insertError) {
+      if (!insertError.message.toLowerCase().includes('duplicate')) {
+        setError(insertError.message)
+      }
+    } else {
+      setCategory(clean)
+    }
+    setNewCategory('')
+    await loadCategories()
+  }
+
+  const handleDeleteCategory = async (id: string) => {
+    const { error: delError } = await supabase
+      .from('categories')
+      .delete()
+      .eq('id', id)
+    if (delError) {
+      setError(delError.message)
+    } else {
+      await loadCategories()
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -190,7 +239,36 @@ export default function Products() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input label={t('name')} value={name} onChange={(e) => setName(e.target.value)} required />
             <Input label={t('price_afn')} type="number" value={price} onChange={(e) => setPrice(e.target.value)} required />
-            <Input label={t('category')} value={category} onChange={(e) => setCategory(e.target.value)} />
+
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-medium opacity-70">{t('category')}</label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-mid/20 bg-lime-pale/40 dark:bg-slate-mid/30 text-sm"
+              >
+                <option value="">None</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.name}>{c.name}</option>
+                ))}
+              </select>
+              <div className="flex gap-2 mt-1">
+                <input
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value)}
+                  placeholder="New category"
+                  className="flex-1 px-2 py-1 rounded-lg border border-slate-mid/20 bg-transparent text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddCategory}
+                  className="text-xs px-2 py-1 rounded-lg bg-slate-mid text-lime-pale font-bold"
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+
             <Input label={t('stock_quantity')} type="number" min="0" value={stockQuantity} onChange={(e) => setStockQuantity(e.target.value)} required />
           </div>
 
@@ -218,6 +296,20 @@ export default function Products() {
           </div>
         </form>
       </div>
+
+      {categories.length > 0 && (
+        <div className={`${tile} mb-4`}>
+          <p className="text-sm font-bold mb-2">Categories</p>
+          <div className="flex flex-wrap gap-2">
+            {categories.map((c) => (
+              <div key={c.id} className="flex items-center gap-2 bg-slate-mid/10 rounded-full px-3 py-1 text-xs">
+                <span>{c.name}</span>
+                <button onClick={() => handleDeleteCategory(c.id)} className="text-red-600 font-bold">x</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className={tile}>
         <h3 className="text-lg font-bold mb-3">{t('your_products')} ({products.length})</h3>
