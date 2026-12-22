@@ -124,5 +124,8 @@
   "last_order": "آخرین سفارش",
   "no_customers": "هنوز مشتری ندارید",
   "view_orders": "مشاهده سفارش‌ها",
-  "copy_phone": "کاپی شماره"
+  "copy_phone": "کاپی شماره",
+  "search_products": "جستجوی محصولات",
+  "all_categories": "همه دسته‌بندی‌ها",
+  "no_match": "محصولی مطابقت ندارد"
 }

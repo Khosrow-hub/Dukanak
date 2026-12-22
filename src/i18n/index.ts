@@ -129,7 +129,10 @@ const en = {
   last_order: 'Last order',
   no_customers: 'No customers yet',
   view_orders: 'View orders',
-  copy_phone: 'Copy phone'
+  copy_phone: 'Copy phone',
+  search_products: 'Search products',
+  all_categories: 'All categories',
+  no_match: 'No products match'
 }
 
 const setDirection = (lng: string) => {

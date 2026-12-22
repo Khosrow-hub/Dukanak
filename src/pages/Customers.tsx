@@ -92,6 +92,13 @@ export default function Customers() {
   const isRtl = i18n.language !== 'en'
   const tile = 'bg-white dark:bg-ink-dark rounded-2xl border border-slate-mid/15 shadow-sm p-4'
 
+  const statusLabels: Record<string, string> = {
+    new: t('status_new'),
+    confirmed: t('status_confirmed'),
+    delivered: t('status_delivered'),
+    cancelled: t('status_cancelled')
+  }
+
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto">
@@ -155,7 +162,7 @@ export default function Customers() {
                 className="flex justify-between items-center border border-slate-mid/15 rounded-xl p-3 text-xs hover:bg-slate-mid/5"
               >
                 <span>{new Date(o.created_at).toLocaleDateString()}</span>
-                <span className="opacity-60">{o.status}</span>
+                <span className="opacity-60">{statusLabels[o.status] || o.status}</span>
                 <span className="font-bold">{o.total} {t('afn')}</span>
               </Link>
             ))}
