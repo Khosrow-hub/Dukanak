@@ -104,7 +104,25 @@ const en = {
   reset_link_sent: 'If this email exists, a reset link was sent.',
   new_password: 'New password',
   save_password: 'Save password',
-  password_updated: 'Password updated'
+  password_updated: 'Password updated',
+  upgrade: 'Upgrade plan',
+  current_plan: 'Current plan',
+  plan_free: 'Free',
+  plan_pro: 'Pro',
+  plan_business: 'Business',
+  plan_expires: 'Expires',
+  no_expiry: 'No expiry',
+  per_month: 'per month',
+  pay_with_wallet: 'Pay with wallet',
+  scan_qr: 'Scan this code or send the amount to the number below',
+  payment_reference: 'Payment reference or note',
+  submit_payment: 'Submit payment',
+  payment_submitted: 'Payment submitted and waiting for approval',
+  payment_history: 'Payment history',
+  payment_status: 'Status',
+  status_pending: 'Pending',
+  status_approved: 'Approved',
+  status_rejected: 'Rejected'
 }
 
 const setDirection = (lng: string) => {

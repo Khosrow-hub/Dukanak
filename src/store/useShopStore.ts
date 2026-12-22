@@ -11,6 +11,9 @@ interface Shop {
   city: string
   whatsapp_number: string
   wallet_number: string
+  plan: string
+  plan_expires_at: string | null
+  is_suspended: boolean
 }
 
 interface ShopState {
