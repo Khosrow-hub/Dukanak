@@ -42,7 +42,7 @@ export default function Login() {
   const isRtl = i18n.language !== 'en'
 
   return (
-    <div className="max-w-md mx-auto mt-10 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10" dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className="max-w-md mx-auto mt-10 p-6 bg-white dark:bg-ink-dark rounded-2xl shadow-sm border border-slate-mid/15" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="flex justify-end mb-4">
         <LanguageToggle />
       </div>
@@ -73,7 +73,13 @@ export default function Login() {
         </Button>
       </form>
 
-      <p className="text-center mt-4 text-sm">
+      <p className="text-center mt-3 text-sm">
+        <Link to="/forgot-password" className="text-lime-soft font-bold">
+          {t('forgot_password')}
+        </Link>
+      </p>
+
+      <p className="text-center mt-2 text-sm">
         {t('no_account')} <Link to="/register" className="text-lime-soft font-bold">{t('register_here')}</Link>
       </p>
     </div>

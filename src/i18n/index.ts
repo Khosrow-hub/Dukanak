@@ -59,7 +59,8 @@ const en = {
   local_name: 'Local Name',
   whatsapp_number: 'WhatsApp Number',
   wallet_number: 'Wallet Number',
-  shop_link_slug: 'Shop Link Slug',
+  shop_link_slug: 'Shop Link Name',
+  shop_link_hint: 'English letters, numbers and hyphens only. This becomes your shop web address.',
   copy_link: 'Copy Link',
   copied: 'Copied',
   share_on_whatsapp: 'Share on WhatsApp',
@@ -96,7 +97,14 @@ const en = {
   day_thu: 'Thu',
   day_fri: 'Fri',
   day_sat: 'Sat',
-  day_sun: 'Sun'
+  day_sun: 'Sun',
+  forgot_password: 'Forgot password?',
+  reset_password: 'Reset password',
+  send_reset_link: 'Send reset link',
+  reset_link_sent: 'If this email exists, a reset link was sent.',
+  new_password: 'New password',
+  save_password: 'Save password',
+  password_updated: 'Password updated'
 }
 
 const setDirection = (lng: string) => {

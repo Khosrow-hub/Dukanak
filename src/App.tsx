@@ -13,6 +13,9 @@ import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import OrderConfirm from './pages/OrderConfirm'
 import Dashboard from './pages/Dashboard'
+import OrderDetail from './pages/OrderDetail'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
 import LanguageToggle from './components/LanguageToggle'
 
 function AppRoutes() {
@@ -51,8 +54,11 @@ function AppRoutes() {
       <Route path="/shop/:slug/order/:orderId" element={<OrderConfirm />} />
       <Route path="/login" element={!shop ? <Login /> : <Navigate to="/dashboard" />} />
       <Route path="/register" element={!shop ? <Register /> : <Navigate to="/dashboard" />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/settings" element={<ShopSettings />} />
       <Route path="/products" element={shop ? <Products /> : <Navigate to="/settings" />} />
+      <Route path="/orders/:id" element={shop ? <OrderDetail /> : <Navigate to="/settings" />} />
       <Route path="/dashboard" element={shop ? <Dashboard /> : <Navigate to="/settings" />} />
       <Route path="/" element={<Navigate to="/login" />} />
       <Route path="*" element={<Navigate to="/login" />} />

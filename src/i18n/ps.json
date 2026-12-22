@@ -54,7 +54,8 @@
   "local_name": "ځایي نوم",
   "whatsapp_number": "د واټس اپ شمیره",
   "wallet_number": "د بټوې شمیره",
-  "shop_link_slug": "د دوکان لینک",
+  "shop_link_slug": "د دوکان د لینک نوم",
+  "shop_link_hint": "یوازې انګلیسي توري، شمیرې او د تیر نښه. دا به ستاسو د دوکان انټرنیټي پته وي.",
   "copy_link": "لینک کاپي کړئ",
   "copied": "کاپي شو",
   "share_on_whatsapp": "په واټس اپ کې شریک کړئ",
@@ -91,5 +92,12 @@
   "day_thu": "پنجشنبه",
   "day_fri": "جمعه",
   "day_sat": "شنبه",
-  "day_sun": "یکشنبه"
+  "day_sun": "یکشنبه",
+  "forgot_password": "پاسورډ مو هېر شو؟",
+  "reset_password": "پاسورډ بیا تنظیمول",
+  "send_reset_link": "د بیا تنظیمولو لینک واستوئ",
+  "reset_link_sent": "که دا ایمیل په سیستم کې وي، د بیا تنظیمولو لینک واستول شو.",
+  "new_password": "نوی پاسورډ",
+  "save_password": "پاسورډ خوندي کړئ",
+  "password_updated": "پاسورډ تازه شو"
 }

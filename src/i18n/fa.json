@@ -54,7 +54,8 @@
   "local_name": "نام محلی",
   "whatsapp_number": "شماره واتس‌اپ",
   "wallet_number": "شماره کیف پول",
-  "shop_link_slug": "لینک دوکان",
+  "shop_link_slug": "نام لینک دوکان",
+  "shop_link_hint": "فقط حروف انگلیسی، اعداد و خط تیره. این آدرس انترنت دوکان شما می‌شود.",
   "copy_link": "کاپی لینک",
   "copied": "کاپی شد",
   "share_on_whatsapp": "اشتراک در واتس‌اپ",
@@ -91,5 +92,12 @@
   "day_thu": "پنجشنبه",
   "day_fri": "جمعه",
   "day_sat": "شنبه",
-  "day_sun": "یکشنبه"
+  "day_sun": "یکشنبه",
+  "forgot_password": "رمز عبور را فراموش کردید؟",
+  "reset_password": "بازنشانی رمز عبور",
+  "send_reset_link": "ارسال لینک بازنشانی",
+  "reset_link_sent": "اگر این ایمیل در سیستم باشد، لینک بازنشانی فرستاده شد.",
+  "new_password": "رمز عبور جدید",
+  "save_password": "ذخیره رمز عبور",
+  "password_updated": "رمز عبور به‌روز شد"
 }
