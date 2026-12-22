@@ -6,7 +6,8 @@ import { useShopStore } from '../store/useShopStore'
 import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
 
-const PLATFORM_WALLET = 'SET_YOUR_WALLET_HERE'
+const PLATFORM_WALLET = '1307100'
+const PLATFORM_QR = '1307100'
 
 const PLANS = [
   { code: 'free', price: 0, limit: '20' },
@@ -143,7 +144,7 @@ export default function Upgrade() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="flex flex-col items-center gap-3">
-            <QRCodeSVG value={PLATFORM_WALLET} size={160} />
+            <QRCodeSVG value={PLATFORM_QR} size={160} />
             <p className="text-xs opacity-60 text-center">{t('scan_qr')}</p>
             <p className="text-sm font-medium break-all">{PLATFORM_WALLET}</p>
             <button
