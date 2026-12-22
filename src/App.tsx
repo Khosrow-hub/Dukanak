@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from './lib/supabase'
@@ -17,6 +17,7 @@ import OrderDetail from './pages/OrderDetail'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Upgrade from './pages/Upgrade'
+import Admin from './pages/Admin'
 import LanguageToggle from './components/LanguageToggle'
 
 function AppRoutes() {
@@ -62,6 +63,7 @@ function AppRoutes() {
       <Route path="/products" element={shop ? <Products /> : <Navigate to="/settings" />} />
       <Route path="/orders/:id" element={shop ? <OrderDetail /> : <Navigate to="/settings" />} />
       <Route path="/dashboard" element={shop ? <Dashboard /> : <Navigate to="/settings" />} />
+      <Route path="/admin" element={shop ? <Admin /> : <Navigate to="/settings" />} />
       <Route path="/" element={<Navigate to="/login" />} />
       <Route path="*" element={<Navigate to="/login" />} />
     </Routes>
@@ -72,6 +74,15 @@ function Header() {
   const { shop, clearShop } = useShopStore()
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const [isAdmin, setIsAdmin] = useState(false)
+
+  useEffect(() => {
+    const checkAdmin = async () => {
+      const { data } = await supabase.rpc('is_platform_admin')
+      setIsAdmin(!!data)
+    }
+    if (shop) checkAdmin()
+  }, [shop])
 
   const handleSignOut = async () => {
     await supabase.auth.signOut()
@@ -89,36 +100,26 @@ function Header() {
         <h1 className="text-xl font-bold tracking-tight">Dukanak</h1>
 
         <nav className="flex items-center gap-1 text-sm flex-wrap">
-          <Link
-            to="/dashboard"
-            className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors"
-          >
+          <Link to="/dashboard" className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors">
             {t('dashboard')}
           </Link>
-          <Link
-            to="/products"
-            className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors"
-          >
+          <Link to="/products" className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors">
             {t('products')}
           </Link>
-          <Link
-            to="/settings"
-            className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors"
-          >
+          <Link to="/settings" className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors">
             {t('settings')}
           </Link>
-          <Link
-            to="/upgrade"
-            className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors"
-          >
+          <Link to="/upgrade" className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors">
             {t('upgrade')}
           </Link>
-          <Link
-            to={`/shop/${shop.slug}`}
-            className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors"
-          >
+          <Link to={`/shop/${shop.slug}`} className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors">
             {t('view_shop')}
           </Link>
+          {isAdmin && (
+            <Link to="/admin" className="px-3 py-1.5 rounded-full bg-lime-soft text-ink-dark font-bold">
+              Admin
+            </Link>
+          )}
         </nav>
 
         <div className="flex items-center gap-2">
