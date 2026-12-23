@@ -322,22 +322,29 @@ export default function Products() {
 
             <div className="flex flex-col gap-1">
               <label className="text-xs font-medium opacity-70">{t('category')}</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-mid/20 bg-lime-pale/40 dark:bg-slate-mid/30 text-sm"
-              >
-                <option value="">None</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.name}>{c.name}</option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full appearance-none px-3 py-2 pr-8 rounded-xl border border-slate-mid/20 bg-white dark:bg-slate-mid text-slate-mid dark:text-lime-pale text-sm focus:outline-none focus:ring-2 focus:ring-lime-soft"
+                >
+                  <option value="">None</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.name} className="bg-white dark:bg-slate-mid text-slate-mid dark:text-lime-pale">
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs opacity-60">
+                  ▾
+                </span>
+              </div>
               <div className="flex gap-2 mt-1">
                 <input
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value)}
                   placeholder="New category"
-                  className="flex-1 px-2 py-1 rounded-lg border border-slate-mid/20 bg-transparent text-xs"
+                  className="flex-1 px-2 py-1 rounded-lg border border-slate-mid/20 bg-white dark:bg-slate-mid text-slate-mid dark:text-lime-pale text-xs focus:outline-none focus:ring-2 focus:ring-lime-soft"
                 />
                 <button
                   type="button"
@@ -442,10 +449,10 @@ export default function Products() {
                   {variants.length > 0 && (
                     <div className="border-t border-slate-mid/10 pt-2 flex flex-col gap-1">
                       {variants.map((v) => (
-                        <div key={v.id} className="flex justify-between text-xs items-center">
-                          <span>{v.name}</span>
+                        <div key={v.id} className="flex justify-between text-xs items-center gap-2">
+                          <span className="flex-1">{v.name}</span>
                           <span>{v.price_afn} {t('afn')}</span>
-                          <span className="opacity-60">{v.stock_quantity}</span>
+                          <span className="opacity-60 w-8 text-end">{v.stock_quantity}</span>
                           <button
                             onClick={() => handleDeleteVariant(v.id)}
                             className="text-red-600 font-bold"
@@ -464,21 +471,21 @@ export default function Products() {
                           placeholder="Size or name"
                           value={variantName}
                           onChange={(e) => setVariantName(e.target.value)}
-                          className="px-2 py-1 rounded-lg border border-slate-mid/20 bg-transparent text-xs"
+                          className="px-2 py-1 rounded-lg border border-slate-mid/20 bg-white dark:bg-slate-mid text-slate-mid dark:text-lime-pale text-xs"
                         />
                         <input
                           placeholder="Price"
                           type="number"
                           value={variantPrice}
                           onChange={(e) => setVariantPrice(e.target.value)}
-                          className="px-2 py-1 rounded-lg border border-slate-mid/20 bg-transparent text-xs"
+                          className="px-2 py-1 rounded-lg border border-slate-mid/20 bg-white dark:bg-slate-mid text-slate-mid dark:text-lime-pale text-xs"
                         />
                         <input
                           placeholder="Stock"
                           type="number"
                           value={variantStock}
                           onChange={(e) => setVariantStock(e.target.value)}
-                          className="px-2 py-1 rounded-lg border border-slate-mid/20 bg-transparent text-xs"
+                          className="px-2 py-1 rounded-lg border border-slate-mid/20 bg-white dark:bg-slate-mid text-slate-mid dark:text-lime-pale text-xs"
                         />
                       </div>
                       <button
