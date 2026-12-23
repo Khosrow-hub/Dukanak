@@ -143,6 +143,7 @@ export default function Checkout() {
   }
 
   const isRtl = i18n.language !== 'en'
+  const card = 'bg-white dark:bg-ink-dark rounded-2xl border border-slate-mid/15 shadow-sm p-4'
 
   return (
     <div className="min-h-screen bg-lime-pale dark:bg-slate-mid" dir={isRtl ? 'rtl' : 'ltr'}>
@@ -153,50 +154,50 @@ export default function Checkout() {
 
         <h1 className="text-xl font-bold my-4">{t('checkout')}</h1>
 
-        {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
+        {error && (
+          <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>
+        )}
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <Input label={t('name')} value={buyerName} onChange={(e) => setBuyerName(e.target.value)} required />
-          <Input label={t('phone')} type="tel" value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} required />
-          <Input label={t('city')} value={city} onChange={(e) => setCity(e.target.value)} required />
-          <Input label={t('address')} value={address} onChange={(e) => setAddress(e.target.value)} required />
-          <Input label={t('notes')} value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <div className={card}>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <Input label={t('name')} value={buyerName} onChange={(e) => setBuyerName(e.target.value)} required />
+            <Input label={t('phone')} type="tel" value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} required />
+            <Input label={t('city')} value={city} onChange={(e) => setCity(e.target.value)} required />
+            <Input label={t('address')} value={address} onChange={(e) => setAddress(e.target.value)} required />
+            <Input label={t('notes')} value={notes} onChange={(e) => setNotes(e.target.value)} />
 
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium">{t('payment')}</label>
-            <div className="flex items-center gap-2">
-              <input
-                type="radio"
-                id="cash"
-                name="payment"
-                checked={paymentMethod === 'cash'}
-                onChange={() => setPaymentMethod('cash')}
-              />
-              <label htmlFor="cash" className="text-sm">{t('cash_on_delivery')}</label>
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="radio"
-                id="wallet"
-                name="payment"
-                checked={paymentMethod === 'wallet'}
-                onChange={() => setPaymentMethod('wallet')}
-              />
-              <label htmlFor="wallet" className="text-sm">
+            <div className="flex flex-col gap-2 border-t border-slate-mid/10 pt-3">
+              <label className="text-sm font-bold">{t('payment')}</label>
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input
+                  type="radio"
+                  name="payment"
+                  checked={paymentMethod === 'cash'}
+                  onChange={() => setPaymentMethod('cash')}
+                />
+                {t('cash_on_delivery')}
+              </label>
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input
+                  type="radio"
+                  name="payment"
+                  checked={paymentMethod === 'wallet'}
+                  onChange={() => setPaymentMethod('wallet')}
+                />
                 {t('wallet_transfer')}: {shop.wallet_number || '-'}
               </label>
             </div>
-          </div>
 
-          <div className="flex justify-between items-center border-t pt-3">
-            <p className="font-bold">{t('total')}</p>
-            <p className="font-bold">{totalPrice()} {t('afn')}</p>
-          </div>
+            <div className="flex justify-between items-center border-t border-slate-mid/10 pt-3">
+              <p className="font-bold">{t('total')}</p>
+              <p className="font-bold">{totalPrice()} {t('afn')}</p>
+            </div>
 
-          <Button type="submit" disabled={saving}>
-            {saving ? t('placing_order') : t('place_order')}
-          </Button>
-        </form>
+            <Button type="submit" disabled={saving}>
+              {saving ? t('placing_order') : t('place_order')}
+            </Button>
+          </form>
+        </div>
       </div>
     </div>
   )
