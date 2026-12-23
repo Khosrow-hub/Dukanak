@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -31,6 +30,21 @@ export default function Checkout() {
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'wallet'>('cash')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('dukanak_buyer')
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (parsed.name) setBuyerName(parsed.name)
+        if (parsed.phone) setBuyerPhone(parsed.phone)
+        if (parsed.city) setCity(parsed.city)
+        if (parsed.address) setAddress(parsed.address)
+      }
+    } catch {
+      // ignore
+    }
+  }, [])
 
   useEffect(() => {
     const load = async () => {
@@ -76,6 +90,20 @@ export default function Checkout() {
       setError(fnError.message)
       setSaving(false)
       return
+    }
+
+    try {
+      localStorage.setItem(
+        'dukanak_buyer',
+        JSON.stringify({
+          name: buyerName.trim(),
+          phone: buyerPhone.trim(),
+          city: city.trim(),
+          address: address.trim()
+        })
+      )
+    } catch {
+      // ignore
     }
 
     const lines = items.map(

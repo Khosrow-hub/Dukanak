@@ -77,6 +77,7 @@ function Header() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [isAdmin, setIsAdmin] = useState(false)
+  const [newOrders, setNewOrders] = useState(0)
 
   useEffect(() => {
     const checkAdmin = async () => {
@@ -84,6 +85,23 @@ function Header() {
       setIsAdmin(!!data)
     }
     if (shop) checkAdmin()
+  }, [shop])
+
+  useEffect(() => {
+    if (!shop) return
+
+    const countNew = async () => {
+      const { count } = await supabase
+        .from('orders')
+        .select('*', { count: 'exact', head: true })
+        .eq('shop_id', shop.id)
+        .eq('status', 'new')
+      setNewOrders(count || 0)
+    }
+
+    countNew()
+    const timer = setInterval(countNew, 30000)
+    return () => clearInterval(timer)
   }, [shop])
 
   const handleSignOut = async () => {
@@ -102,8 +120,13 @@ function Header() {
         <h1 className="text-xl font-bold tracking-tight">Dukanak</h1>
 
         <nav className="flex items-center gap-1 text-sm flex-wrap">
-          <Link to="/dashboard" className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors">
+          <Link to="/dashboard" className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors flex items-center gap-1.5">
             {t('dashboard')}
+            {newOrders > 0 && (
+              <span className="bg-lime-soft text-ink-dark text-[10px] font-bold rounded-full px-1.5 py-0.5 leading-none">
+                {newOrders}
+              </span>
+            )}
           </Link>
           <Link to="/products" className="px-3 py-1.5 rounded-full hover:bg-lime-soft hover:text-ink-dark transition-colors">
             {t('products')}
