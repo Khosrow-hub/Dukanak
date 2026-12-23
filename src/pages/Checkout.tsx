@@ -70,6 +70,7 @@ export default function Checkout() {
 
     const payloadItems = items.map((i) => ({
       product_id: i.productId,
+      variant_id: i.variantId || null,
       name: i.name,
       price: i.price,
       quantity: i.quantity
@@ -107,7 +108,8 @@ export default function Checkout() {
     }
 
     const lines = items.map(
-      (i) => `${i.name} x${i.quantity} = ${i.price * i.quantity} AFN`
+      (i) =>
+        `${i.name}${i.variantName ? ` (${i.variantName})` : ''} x${i.quantity} = ${i.price * i.quantity} AFN`
     )
     const message = [
       `${t('order_number')} ${String(orderId).slice(0, 8)}`,

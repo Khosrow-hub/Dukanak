@@ -1,4 +1,3 @@
-
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useCartStore } from '../store/useCartStore'
@@ -24,7 +23,7 @@ export default function Cart() {
             <div className="flex flex-col gap-3">
               {items.map((item) => (
                 <div
-                  key={item.productId}
+                  key={`${item.productId}-${item.variantId || 'none'}`}
                   className="bg-white dark:bg-ink-dark rounded-xl p-3 flex gap-3 items-center border border-slate-mid/10"
                 >
                   {item.imageUrl ? (
@@ -34,25 +33,26 @@ export default function Cart() {
                   )}
                   <div className="flex-1">
                     <p className="font-bold text-sm">{item.name}</p>
+                    {item.variantName && <p className="text-xs opacity-60">{item.variantName}</p>}
                     <p className="text-xs">{item.price} {t('afn')}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
-                      onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                      onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variantId)}
                       className="w-7 h-7 rounded bg-slate-mid/20 font-bold"
                     >
                       -
                     </button>
                     <span className="text-sm w-5 text-center">{item.quantity}</span>
                     <button
-                      onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                      onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variantId)}
                       className="w-7 h-7 rounded bg-slate-mid/20 font-bold"
                     >
                       +
                     </button>
                   </div>
                   <button
-                    onClick={() => removeItem(item.productId)}
+                    onClick={() => removeItem(item.productId, item.variantId)}
                     className="text-xs text-red-600"
                   >
                     X

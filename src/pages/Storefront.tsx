@@ -17,6 +17,14 @@ interface Shop {
   is_suspended: boolean
 }
 
+interface Variant {
+  id: string
+  product_id: string
+  name: string
+  price_afn: number
+  stock_quantity: number
+}
+
 interface Product {
   id: string
   name: string
@@ -33,6 +41,8 @@ export default function Storefront() {
   const { t } = useTranslation()
   const [shop, setShop] = useState<Shop | null>(null)
   const [products, setProducts] = useState<Product[]>([])
+  const [variantsByProduct, setVariantsByProduct] = useState<Record<string, Variant[]>>({})
+  const [selectedVariant, setSelectedVariant] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const { addItem, totalItems } = useCartStore()
@@ -77,9 +87,37 @@ export default function Storefront() {
 
       if (productError) {
         setError('Product error: ' + productError.message)
-      } else {
-        setProducts(productData || [])
+        setLoading(false)
+        return
       }
+
+      const list = productData || []
+      setProducts(list)
+
+      if (list.length > 0) {
+        const ids = list.map((p) => p.id)
+        const { data: variantData } = await supabase
+          .from('product_variants')
+          .select('*')
+          .in('product_id', ids)
+          .order('name')
+
+        const grouped: Record<string, Variant[]> = {}
+        for (const v of variantData || []) {
+          if (!grouped[v.product_id]) grouped[v.product_id] = []
+          grouped[v.product_id].push(v)
+        }
+        setVariantsByProduct(grouped)
+
+        const initial: Record<string, string> = {}
+        list.forEach((p) => {
+          const vlist = grouped[p.id] || []
+          const firstAvailable = vlist.find((v) => v.stock_quantity > 0) || vlist[0]
+          if (firstAvailable) initial[p.id] = firstAvailable.id
+        })
+        setSelectedVariant(initial)
+      }
+
       setLoading(false)
     }
 
@@ -195,46 +233,71 @@ export default function Storefront() {
           <p className="text-sm opacity-60">{t('no_match')}</p>
         ) : (
           <div className="grid grid-cols-2 gap-3">
-            {filtered.map((p) => (
-              <div
-                key={p.id}
-                className="bg-white dark:bg-ink-dark rounded-xl overflow-hidden border border-slate-mid/10"
-              >
-                <Link to={`/shop/${shop.slug}/product/${p.id}`}>
-                  {p.image_url ? (
-                    <img src={p.image_url} alt={p.name} className="w-full h-32 object-cover" />
-                  ) : (
-                    <div className="w-full h-32 bg-slate-mid/10 flex items-center justify-center text-xs opacity-50">
-                      {t('no_image')}
-                    </div>
-                  )}
-                </Link>
-                <div className="p-2">
-                  <p className="font-bold text-sm">{p.name}</p>
-                  <p className="text-xs">{p.price_afn} {t('afn')}</p>
-                  <p className="text-xs opacity-60 mb-2">
-                    {p.stock_quantity > 0
-                      ? `${t('in_stock')} (${p.stock_quantity})`
-                      : t('out_of_stock')}
-                  </p>
-                  <button
-                    disabled={p.stock_quantity <= 0}
-                    onClick={() =>
-                      addItem(shop.slug, {
-                        productId: p.id,
-                        name: p.name,
-                        price: p.price_afn,
-                        quantity: 1,
-                        imageUrl: p.image_url
-                      })
-                    }
-                    className="w-full text-xs bg-lime-soft text-ink-dark rounded py-1 font-bold disabled:opacity-40"
-                  >
-                    {t('add_to_cart')}
-                  </button>
+            {filtered.map((p) => {
+              const variants = variantsByProduct[p.id] || []
+              const chosenId = selectedVariant[p.id]
+              const chosenVariant = variants.find((v) => v.id === chosenId) || null
+              const price = chosenVariant ? chosenVariant.price_afn : p.price_afn
+              const stock = chosenVariant ? chosenVariant.stock_quantity : p.stock_quantity
+              return (
+                <div
+                  key={p.id}
+                  className="bg-white dark:bg-ink-dark rounded-xl overflow-hidden border border-slate-mid/10 flex flex-col"
+                >
+                  <Link to={`/shop/${shop.slug}/product/${p.id}`}>
+                    {p.image_url ? (
+                      <img src={p.image_url} alt={p.name} className="w-full h-32 object-cover" />
+                    ) : (
+                      <div className="w-full h-32 bg-slate-mid/10 flex items-center justify-center text-xs opacity-50">
+                        {t('no_image')}
+                      </div>
+                    )}
+                  </Link>
+                  <div className="p-2 flex flex-col gap-1 flex-1">
+                    <p className="font-bold text-sm">{p.name}</p>
+                    <p className="text-xs">{price} {t('afn')}</p>
+
+                    {variants.length > 0 && (
+                      <select
+                        value={chosenId || ''}
+                        onChange={(e) =>
+                          setSelectedVariant((prev) => ({ ...prev, [p.id]: e.target.value }))
+                        }
+                        className="text-xs px-2 py-1 rounded-lg border border-slate-mid/20 bg-white dark:bg-slate-mid text-slate-mid dark:text-lime-pale"
+                      >
+                        {variants.map((v) => (
+                          <option key={v.id} value={v.id} disabled={v.stock_quantity <= 0}>
+                            {v.name}
+                            {v.stock_quantity <= 0 ? ' (0)' : ''}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+
+                    <p className="text-xs opacity-60">
+                      {stock > 0 ? `${t('in_stock')} (${stock})` : t('out_of_stock')}
+                    </p>
+                    <button
+                      disabled={stock <= 0}
+                      onClick={() => {
+                        addItem(shop.slug, {
+                          productId: p.id,
+                          variantId: chosenVariant ? chosenVariant.id : null,
+                          variantName: chosenVariant ? chosenVariant.name : null,
+                          name: p.name,
+                          price,
+                          quantity: 1,
+                          imageUrl: p.image_url
+                        })
+                      }}
+                      className="w-full text-xs bg-lime-soft text-ink-dark rounded py-1 font-bold disabled:opacity-40 mt-auto"
+                    >
+                      {t('add_to_cart')}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </div>
