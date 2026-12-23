@@ -122,6 +122,59 @@ export default function Dashboard() {
     }
   }
 
+  const exportCsv = () => {
+    const headers = [
+      'Order ID',
+      'Date',
+      'Buyer',
+      'Phone',
+      'City',
+      'Address',
+      'Notes',
+      'Payment',
+      'Status',
+      'Items',
+      'Total AFN'
+    ]
+
+    const escape = (val: string) => {
+      const s = String(val ?? '').replace(/"/g, '""')
+      return `"${s}"`
+    }
+
+    const rows = orders.map((o) => {
+      const items = (itemsByOrder[o.id] || [])
+        .map((it) => `${it.product_name_snapshot} x${it.quantity} (${it.price_snapshot * it.quantity})`)
+        .join('; ')
+      return [
+        o.id.slice(0, 8),
+        new Date(o.created_at).toLocaleString(),
+        o.buyer_name,
+        o.buyer_phone,
+        o.city,
+        o.address,
+        o.notes || '',
+        o.payment_method,
+        o.status,
+        items,
+        String(o.total)
+      ]
+        .map(escape)
+        .join(',')
+    })
+
+    const csv = [headers.map(escape).join(','), ...rows].join('\n')
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${shop?.slug || 'dukanak'}-orders.csv`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
   const filteredOrders = useMemo(() => {
     if (range === 'all') return orders
     const now = new Date()
@@ -230,12 +283,20 @@ export default function Dashboard() {
     <div className="max-w-5xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h2 className="text-2xl font-bold">{t('dashboard')}</h2>
-        <Link
-          to="/upgrade"
-          className="text-xs px-3 py-1 rounded-full bg-lime-soft text-ink-dark font-bold"
-        >
-          {planNames[effectivePlan()] || 'Free'}
-        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={exportCsv}
+            className="text-xs px-3 py-1 rounded-full bg-slate-mid text-lime-pale font-bold"
+          >
+            Export CSV
+          </button>
+          <Link
+            to="/upgrade"
+            className="text-xs px-3 py-1 rounded-full bg-lime-soft text-ink-dark font-bold"
+          >
+            {planNames[effectivePlan()] || 'Free'}
+          </Link>
+        </div>
       </div>
 
       <div className="flex gap-2 mb-4 flex-wrap">
