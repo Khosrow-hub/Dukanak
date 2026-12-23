@@ -129,5 +129,12 @@
   "all_categories": "همه دسته‌بندی‌ها",
   "no_match": "محصولی مطابقت ندارد",
   "low_stock": "موجودی کم",
-  "no_low_stock": "موجودی همه محصولات مناسب است"
+  "no_low_stock": "موجودی همه محصولات مناسب است",
+  "filter_today": "امروز",
+"filter_7_days": "۷ روز",
+"filter_30_days": "۳۰ روز",
+"filter_all": "همه زمان‌ها",
+"avg_order_value": "میانگین سفارش",
+"cancelled_rate": "لغو شده",
+"pending_value": "ارزش در انتظار"
 }

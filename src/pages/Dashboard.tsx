@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
@@ -34,6 +34,8 @@ interface LowStockProduct {
 
 const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
 
+type RangeKey = 'today' | '7d' | '30d' | 'all'
+
 export default function Dashboard() {
   const { shop, effectivePlan } = useShopStore()
   const { t, i18n } = useTranslation()
@@ -43,6 +45,7 @@ export default function Dashboard() {
   const [lowStock, setLowStock] = useState<LowStockProduct[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [range, setRange] = useState<RangeKey>('7d')
 
   const load = async () => {
     if (!shop) return
@@ -119,6 +122,22 @@ export default function Dashboard() {
     }
   }
 
+  const filteredOrders = useMemo(() => {
+    if (range === 'all') return orders
+    const now = new Date()
+    const start = new Date()
+    if (range === 'today') {
+      start.setHours(0, 0, 0, 0)
+    } else if (range === '7d') {
+      start.setDate(now.getDate() - 6)
+      start.setHours(0, 0, 0, 0)
+    } else {
+      start.setDate(now.getDate() - 29)
+      start.setHours(0, 0, 0, 0)
+    }
+    return orders.filter((o) => new Date(o.created_at) >= start)
+  }, [orders, range])
+
   const isRtl = i18n.language !== 'en'
 
   if (loading) {
@@ -129,24 +148,35 @@ export default function Dashboard() {
     )
   }
 
-  const revenue = orders
-    .filter((o) => o.status === 'delivered' || o.status === 'confirmed')
+  const deliveredTotal = filteredOrders
+    .filter((o) => o.status === 'delivered')
     .reduce((sum, o) => sum + Number(o.total), 0)
 
-  const newCount = orders.filter((o) => o.status === 'new').length
+  const pendingTotal = filteredOrders
+    .filter((o) => o.status === 'confirmed')
+    .reduce((sum, o) => sum + Number(o.total), 0)
+
+  const newCount = filteredOrders.filter((o) => o.status === 'new').length
+  const cancelledCount = filteredOrders.filter((o) => o.status === 'cancelled').length
+  const cancelledRate = filteredOrders.length
+    ? Math.round((cancelledCount / filteredOrders.length) * 100)
+    : 0
+  const avgOrder = filteredOrders.length
+    ? Math.round(filteredOrders.reduce((s, o) => s + Number(o.total), 0) / filteredOrders.length)
+    : 0
 
   const statusCounts = {
-    new: orders.filter((o) => o.status === 'new').length,
-    confirmed: orders.filter((o) => o.status === 'confirmed').length,
-    delivered: orders.filter((o) => o.status === 'delivered').length,
-    cancelled: orders.filter((o) => o.status === 'cancelled').length
+    new: filteredOrders.filter((o) => o.status === 'new').length,
+    confirmed: filteredOrders.filter((o) => o.status === 'confirmed').length,
+    delivered: filteredOrders.filter((o) => o.status === 'delivered').length,
+    cancelled: filteredOrders.filter((o) => o.status === 'cancelled').length
   }
 
   const last7Days = Array.from({ length: 7 }).map((_, i) => {
     const d = new Date()
     d.setDate(d.getDate() - (6 - i))
     const key = d.toISOString().slice(0, 10)
-    const total = orders
+    const total = filteredOrders
       .filter((o) => o.created_at.slice(0, 10) === key)
       .reduce((sum, o) => sum + Number(o.total), 0)
     return { key, label: t(DAY_KEYS[d.getDay()]), total }
@@ -154,7 +184,9 @@ export default function Dashboard() {
   const maxDay = Math.max(...last7Days.map((d) => d.total), 1)
 
   const productSales: Record<string, number> = {}
-  Object.values(itemsByOrder).forEach((items) => {
+  const filteredIds = new Set(filteredOrders.map((o) => o.id))
+  Object.entries(itemsByOrder).forEach(([orderId, items]) => {
+    if (!filteredIds.has(orderId)) return
     items.forEach((it) => {
       productSales[it.product_name_snapshot] =
         (productSales[it.product_name_snapshot] || 0) + it.quantity
@@ -187,9 +219,16 @@ export default function Dashboard() {
     business: t('plan_business')
   }
 
+  const rangeButtons: { key: RangeKey; label: string }[] = [
+    { key: 'today', label: t('filter_today') },
+    { key: '7d', label: t('filter_7_days') },
+    { key: '30d', label: t('filter_30_days') },
+    { key: 'all', label: t('filter_all') }
+  ]
+
   return (
     <div className="max-w-5xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h2 className="text-2xl font-bold">{t('dashboard')}</h2>
         <Link
           to="/upgrade"
@@ -199,6 +238,22 @@ export default function Dashboard() {
         </Link>
       </div>
 
+      <div className="flex gap-2 mb-4 flex-wrap">
+        {rangeButtons.map((b) => (
+          <button
+            key={b.key}
+            onClick={() => setRange(b.key)}
+            className={`text-xs px-3 py-1 rounded-full border ${
+              range === b.key
+                ? 'bg-lime-soft text-ink-dark font-bold border-lime-soft'
+                : 'border-slate-mid/20'
+            }`}
+          >
+            {b.label}
+          </button>
+        ))}
+      </div>
+
       {error && (
         <div className="bg-red-50 text-red-600 p-3 rounded-xl mb-4 text-sm">{error}</div>
       )}
@@ -206,20 +261,41 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
         <div className={tile}>
           <p className="text-xs opacity-60">{t('revenue')}</p>
-          <p className="text-2xl font-bold mt-1">{revenue}</p>
+          <p className="text-2xl font-bold mt-1">{deliveredTotal}</p>
+          <p className="text-xs opacity-60">{t('afn')}</p>
+        </div>
+        <div className={tile}>
+          <p className="text-xs opacity-60">{t('pending_value')}</p>
+          <p className="text-2xl font-bold mt-1">{pendingTotal}</p>
           <p className="text-xs opacity-60">{t('afn')}</p>
         </div>
         <div className={tile}>
           <p className="text-xs opacity-60">{t('orders')}</p>
-          <p className="text-2xl font-bold mt-1">{orders.length}</p>
+          <p className="text-2xl font-bold mt-1">{filteredOrders.length}</p>
         </div>
         <div className={tile}>
           <p className="text-xs opacity-60">{t('new_orders')}</p>
           <p className="text-2xl font-bold mt-1">{newCount}</p>
         </div>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+        <div className={tile}>
+          <p className="text-xs opacity-60">{t('avg_order_value')}</p>
+          <p className="text-2xl font-bold mt-1">{avgOrder}</p>
+          <p className="text-xs opacity-60">{t('afn')}</p>
+        </div>
+        <div className={tile}>
+          <p className="text-xs opacity-60">{t('cancelled_rate')}</p>
+          <p className="text-2xl font-bold mt-1">{cancelledRate}%</p>
+        </div>
         <div className={tile}>
           <p className="text-xs opacity-60">{t('products')}</p>
           <p className="text-2xl font-bold mt-1">{productCount}</p>
+        </div>
+        <div className={tile}>
+          <p className="text-xs opacity-60">{t('low_stock')}</p>
+          <p className="text-2xl font-bold mt-1">{lowStock.length}</p>
         </div>
       </div>
 
@@ -249,7 +325,7 @@ export default function Dashboard() {
                 <div className="flex-1 bg-slate-mid/10 rounded-full h-2.5 overflow-hidden">
                   <div
                     className={`h-full rounded-full ${statusColors[status]}`}
-                    style={{ width: `${orders.length ? (count / orders.length) * 100 : 0}%` }}
+                    style={{ width: `${filteredOrders.length ? (count / filteredOrders.length) * 100 : 0}%` }}
                   />
                 </div>
                 <span className="text-xs w-5 text-end font-medium">{count}</span>
@@ -347,7 +423,7 @@ export default function Dashboard() {
                     to={`/orders/${o.id}`}
                     className="text-xs text-lime-soft font-bold"
                   >
-                    {t('view_orders')}
+                    View
                   </Link>
                   <p className="font-bold text-sm">{o.total} {t('afn')}</p>
                 </div>

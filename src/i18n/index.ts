@@ -134,7 +134,14 @@ const en = {
   all_categories: 'All categories',
   no_match: 'No products match',
   low_stock: "Low stock",
-  no_low_stock: "All products well stocked"
+  no_low_stock: "All products well stocked",
+  filter_today: 'Today',
+filter_7_days: '7 days',
+filter_30_days: '30 days',
+filter_all: 'All time',
+avg_order_value: 'Avg order',
+cancelled_rate: 'Cancelled',
+pending_value: 'Pending value'
 }
 
 const setDirection = (lng: string) => {

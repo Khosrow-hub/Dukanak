@@ -129,5 +129,12 @@
   "all_categories": "ټولې کټګورۍ",
   "no_match": "کوم توکی سمون نه لري",
   "low_stock": "کم سټاک", 
-  "no_low_stock": "د ټولو توکو سټاک ښه دی"
+  "no_low_stock": "د ټولو توکو سټاک ښه دی",
+  "filter_today": "نن",
+"filter_7_days": "۷ ورځې",
+"filter_30_days": "۳۰ ورځې",
+"filter_all": "ټول وخت",
+"avg_order_value": "د امر اوسط",
+"cancelled_rate": "لغوه شوی",
+"pending_value": "د تمې ارزښت"
 }
