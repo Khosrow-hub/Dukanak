@@ -24,11 +24,20 @@ interface Category {
   name: string
 }
 
+interface Variant {
+  id: string
+  product_id: string
+  name: string
+  price_afn: number
+  stock_quantity: number
+}
+
 export default function Products() {
   const { shop } = useShopStore()
   const { t, i18n } = useTranslation()
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<Category[]>([])
+  const [variantsByProduct, setVariantsByProduct] = useState<Record<string, Variant[]>>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -41,6 +50,11 @@ export default function Products() {
   const [newCategory, setNewCategory] = useState('')
   const [stockQuantity, setStockQuantity] = useState('1')
   const [imageFile, setImageFile] = useState<File | null>(null)
+
+  const [variantProductId, setVariantProductId] = useState<string | null>(null)
+  const [variantName, setVariantName] = useState('')
+  const [variantPrice, setVariantPrice] = useState('')
+  const [variantStock, setVariantStock] = useState('0')
 
   const loadProducts = async () => {
     if (!shop) return
@@ -55,8 +69,28 @@ export default function Products() {
       setError(loadError.message)
     } else {
       setProducts(data || [])
+      await loadVariants(data || [])
     }
     setLoading(false)
+  }
+
+  const loadVariants = async (list: Product[]) => {
+    if (list.length === 0) {
+      setVariantsByProduct({})
+      return
+    }
+    const ids = list.map((p) => p.id)
+    const { data } = await supabase
+      .from('product_variants')
+      .select('*')
+      .in('product_id', ids)
+      .order('name')
+    const grouped: Record<string, Variant[]> = {}
+    for (const v of data || []) {
+      if (!grouped[v.product_id]) grouped[v.product_id] = []
+      grouped[v.product_id].push(v)
+    }
+    setVariantsByProduct(grouped)
   }
 
   const loadCategories = async () => {
@@ -234,6 +268,41 @@ export default function Products() {
     }
   }
 
+  const handleAddVariant = async (productId: string) => {
+    if (!variantName.trim()) return
+    const { error: insertError } = await supabase
+      .from('product_variants')
+      .insert({
+        product_id: productId,
+        name: variantName.trim(),
+        price_afn: Number(variantPrice),
+        stock_quantity: Number(variantStock)
+      })
+
+    if (insertError) {
+      setError(insertError.message)
+      return
+    }
+
+    setVariantName('')
+    setVariantPrice('')
+    setVariantStock('0')
+    setVariantProductId(null)
+    await loadProducts()
+  }
+
+  const handleDeleteVariant = async (variantId: string) => {
+    const { error: delError } = await supabase
+      .from('product_variants')
+      .delete()
+      .eq('id', variantId)
+    if (delError) {
+      setError(delError.message)
+    } else {
+      await loadProducts()
+    }
+  }
+
   const isRtl = i18n.language !== 'en'
   const tile = 'bg-white dark:bg-ink-dark rounded-2xl border border-slate-mid/15 shadow-sm p-4'
 
@@ -329,41 +398,100 @@ export default function Products() {
         ) : products.length === 0 ? (
           <p className="text-sm opacity-60">{t('no_products_yet')}</p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {products.map((p) => (
-              <div
-                key={p.id}
-                className="border border-slate-mid/15 rounded-xl p-3 flex gap-3 items-start"
-              >
-                {p.image_url && (
-                  <img
-                    src={p.image_url}
-                    alt={p.name}
-                    className="w-16 h-16 object-cover rounded-lg"
-                  />
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="font-bold truncate">{p.name}</p>
-                  <p className="text-sm">{p.price_afn} {t('afn')}</p>
-                  {p.category && <p className="text-xs opacity-60">{p.category}</p>}
-                  <p className="text-xs opacity-60">{t('stock')}: {p.stock_quantity}</p>
+          <div className="flex flex-col gap-3">
+            {products.map((p) => {
+              const variants = variantsByProduct[p.id] || []
+              return (
+                <div key={p.id} className="border border-slate-mid/15 rounded-xl p-3 flex flex-col gap-3">
+                  <div className="flex gap-3 items-start">
+                    {p.image_url && (
+                      <img
+                        src={p.image_url}
+                        alt={p.name}
+                        className="w-16 h-16 object-cover rounded-lg"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold truncate">{p.name}</p>
+                      <p className="text-sm">{p.price_afn} {t('afn')}</p>
+                      {p.category && <p className="text-xs opacity-60">{p.category}</p>}
+                      <p className="text-xs opacity-60">{t('stock')}: {p.stock_quantity}</p>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <button
+                        onClick={() => startEdit(p)}
+                        className="text-xs text-lime-soft font-bold"
+                      >
+                        {t('edit')}
+                      </button>
+                      <button
+                        onClick={() => handleDelete(p.id)}
+                        className="text-xs text-red-600"
+                      >
+                        {t('delete')}
+                      </button>
+                      <button
+                        onClick={() => setVariantProductId(variantProductId === p.id ? null : p.id)}
+                        className="text-xs text-slate-mid dark:text-lime-pale font-bold"
+                      >
+                        Variants
+                      </button>
+                    </div>
+                  </div>
+
+                  {variants.length > 0 && (
+                    <div className="border-t border-slate-mid/10 pt-2 flex flex-col gap-1">
+                      {variants.map((v) => (
+                        <div key={v.id} className="flex justify-between text-xs items-center">
+                          <span>{v.name}</span>
+                          <span>{v.price_afn} {t('afn')}</span>
+                          <span className="opacity-60">{v.stock_quantity}</span>
+                          <button
+                            onClick={() => handleDeleteVariant(v.id)}
+                            className="text-red-600 font-bold"
+                          >
+                            x
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {variantProductId === p.id && (
+                    <div className="border-t border-slate-mid/10 pt-2 flex flex-col gap-2">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        <input
+                          placeholder="Size or name"
+                          value={variantName}
+                          onChange={(e) => setVariantName(e.target.value)}
+                          className="px-2 py-1 rounded-lg border border-slate-mid/20 bg-transparent text-xs"
+                        />
+                        <input
+                          placeholder="Price"
+                          type="number"
+                          value={variantPrice}
+                          onChange={(e) => setVariantPrice(e.target.value)}
+                          className="px-2 py-1 rounded-lg border border-slate-mid/20 bg-transparent text-xs"
+                        />
+                        <input
+                          placeholder="Stock"
+                          type="number"
+                          value={variantStock}
+                          onChange={(e) => setVariantStock(e.target.value)}
+                          className="px-2 py-1 rounded-lg border border-slate-mid/20 bg-transparent text-xs"
+                        />
+                      </div>
+                      <button
+                        onClick={() => handleAddVariant(p.id)}
+                        className="text-xs px-3 py-1.5 rounded-lg bg-lime-soft text-ink-dark font-bold self-start"
+                      >
+                        Add variant
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <div className="flex flex-col gap-1">
-                  <button
-                    onClick={() => startEdit(p)}
-                    className="text-xs text-lime-soft font-bold"
-                  >
-                    {t('edit')}
-                  </button>
-                  <button
-                    onClick={() => handleDelete(p.id)}
-                    className="text-xs text-red-600"
-                  >
-                    {t('delete')}
-                  </button>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </div>
