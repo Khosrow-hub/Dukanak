@@ -34,7 +34,7 @@ export default function Login() {
 
     if (data.user) {
       await fetchShop(data.user.id)
-      navigate('/dashboard')
+      navigate('/app/dashboard')
     }
     setLoading(false)
   }
@@ -74,13 +74,13 @@ export default function Login() {
       </form>
 
       <p className="text-center mt-3 text-sm">
-        <Link to="/forgot-password" className="text-lime-soft font-bold">
+        <Link to="/app/forgot-password" className="text-lime-soft font-bold">
           {t('forgot_password')}
         </Link>
       </p>
 
       <p className="text-center mt-2 text-sm">
-        {t('no_account')} <Link to="/register" className="text-lime-soft font-bold">{t('register_here')}</Link>
+        {t('no_account')} <Link to="/app/register" className="text-lime-soft font-bold">{t('register_here')}</Link>
       </p>
     </div>
   )

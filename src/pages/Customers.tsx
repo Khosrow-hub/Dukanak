@@ -158,7 +158,7 @@ export default function Customers() {
             {selected.orders.map((o) => (
               <Link
                 key={o.id}
-                to={`/orders/${o.id}`}
+                to={`/app/orders/${o.id}`}
                 className="flex justify-between items-center border border-slate-mid/15 rounded-xl p-3 text-xs hover:bg-slate-mid/5"
               >
                 <span>{new Date(o.created_at).toLocaleDateString()}</span>

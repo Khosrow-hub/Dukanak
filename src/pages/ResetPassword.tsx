@@ -26,7 +26,7 @@ export default function ResetPassword() {
       return
     }
 
-    navigate('/dashboard')
+    navigate('/app/dashboard')
     setLoading(false)
   }
 

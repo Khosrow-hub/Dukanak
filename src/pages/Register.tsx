@@ -31,7 +31,7 @@ export default function Register() {
     }
 
     if (data.user) {
-      navigate('/settings')
+      navigate('/app/settings')
     }
     setLoading(false)
   }
@@ -39,7 +39,7 @@ export default function Register() {
   const isRtl = i18n.language !== 'en'
 
   return (
-    <div className="max-w-md mx-auto mt-10 p-6 bg-white dark:bg-ink-dark rounded-xl shadow-sm border border-slate-mid/10" dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className="max-w-md mx-auto mt-10 p-6 bg-white dark:bg-ink-dark rounded-2xl shadow-sm border border-slate-mid/15" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="flex justify-end mb-4">
         <LanguageToggle />
       </div>
@@ -71,7 +71,7 @@ export default function Register() {
       </form>
 
       <p className="text-center mt-4 text-sm">
-        {t('already_have_account')} <Link to="/login" className="text-lime-soft font-bold">{t('login_here')}</Link>
+        {t('already_have_account')} <Link to="/app/login" className="text-lime-soft font-bold">{t('login_here')}</Link>
       </p>
     </div>
   )

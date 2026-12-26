@@ -291,7 +291,7 @@ export default function Dashboard() {
             Export CSV
           </button>
           <Link
-            to="/upgrade"
+            to="/app/upgrade"
             className="text-xs px-3 py-1 rounded-full bg-lime-soft text-ink-dark font-bold"
           >
             {planNames[effectivePlan()] || 'Free'}
@@ -481,7 +481,7 @@ export default function Dashboard() {
 
                 <div className="flex items-center justify-between mt-1">
                   <Link
-                    to={`/orders/${o.id}`}
+                    to={`/app/orders/${o.id}`}
                     className="text-xs text-lime-soft font-bold"
                   >
                     View

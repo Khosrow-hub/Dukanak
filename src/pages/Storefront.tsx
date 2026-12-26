@@ -151,7 +151,7 @@ export default function Storefront() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4 text-center">
         <p>{error || 'Shop not found'}</p>
-        <Link to="/login" className="text-lime-soft font-bold">{t('back')}</Link>
+        <Link to="/app/login" className="text-lime-soft font-bold">{t('back')}</Link>
       </div>
     )
   }

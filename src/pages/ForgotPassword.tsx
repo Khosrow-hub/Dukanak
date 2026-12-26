@@ -19,7 +19,7 @@ export default function ForgotPassword() {
     setError('')
     setMessage('')
 
-    const redirectTo = `${window.location.origin}/reset-password`
+    const redirectTo = `${window.location.origin}/app/reset-password`
 
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo
@@ -59,7 +59,7 @@ export default function ForgotPassword() {
       </form>
 
       <p className="text-center mt-4 text-sm">
-        <Link to="/login" className="text-lime-soft font-bold">{t('login_here')}</Link>
+        <Link to="/app/login" className="text-lime-soft font-bold">{t('login_here')}</Link>
       </p>
     </div>
   )

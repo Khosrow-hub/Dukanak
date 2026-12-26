@@ -41,7 +41,7 @@ export default function ShopSettings() {
     const checkAuth = async () => {
       const { data } = await supabase.auth.getUser()
       if (!data.user) {
-        navigate('/login')
+        navigate('/app/login')
         return
       }
       setChecking(false)
@@ -109,7 +109,7 @@ export default function ShopSettings() {
 
     const { data: userData } = await supabase.auth.getUser()
     if (!userData.user) {
-      navigate('/login')
+      navigate('/app/login')
       return
     }
 
@@ -156,7 +156,7 @@ export default function ShopSettings() {
     }
 
     await fetchShop(userData.user.id)
-    navigate('/dashboard')
+    navigate('/app/dashboard')
     setLoading(false)
   }
 
@@ -227,7 +227,7 @@ export default function ShopSettings() {
                 <input
                   value={slug}
                   readOnly
-                  className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-mid/20 bg-slate-mid/5 text-slate-mid dark:text-lime-pale text-sm"
+                  className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-mid/20 bg-white dark:bg-slate-mid text-slate-mid dark:text-lime-pale text-sm"
                 />
               </div>
               <button
