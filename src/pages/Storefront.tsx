@@ -55,7 +55,7 @@ export default function Storefront() {
       setError('')
 
       const { data: shopData, error: shopError } = await supabase
-        .from('shops')
+        .from('public_shops')
         .select('*')
         .eq('slug', slug)
         .maybeSingle()

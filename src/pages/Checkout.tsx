@@ -49,7 +49,7 @@ export default function Checkout() {
   useEffect(() => {
     const load = async () => {
       const { data } = await supabase
-        .from('shops')
+        .from('public_shops')
         .select('*')
         .eq('slug', slug)
         .maybeSingle()
