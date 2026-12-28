@@ -71,75 +71,33 @@ export default function Admin() {
   }, [])
 
   const toggleSuspend = async (shop: ShopRow) => {
-    const { error: updateError } = await supabase
-      .from('shops')
-      .update({ is_suspended: !shop.is_suspended })
-      .eq('id', shop.id)
+    const { error: rpcError } = await supabase.rpc('set_shop_suspended', {
+      p_shop_id: shop.id,
+      p_suspended: !shop.is_suspended
+    })
 
-    if (updateError) {
-      setError(updateError.message)
+    if (rpcError) {
+      setError(rpcError.message)
     } else {
-      setShops((prev) =>
-        prev.map((s) =>
-          s.id === shop.id ? { ...s, is_suspended: !s.is_suspended } : s
-        )
-      )
+      await load()
     }
   }
 
   const approvePayment = async (p: PaymentRow) => {
-    const shop = shops.find((s) => s.id === p.shop_id)
-    if (!shop) return
-
-    const now = new Date()
-    const base = shop.plan_expires_at && new Date(shop.plan_expires_at) > now
-      ? new Date(shop.plan_expires_at)
-      : now
-    base.setMonth(base.getMonth() + 1)
-
-    const { error: shopError } = await supabase
-      .from('shops')
-      .update({ plan: p.plan, plan_expires_at: base.toISOString() })
-      .eq('id', p.shop_id)
-
-    if (shopError) {
-      setError(shopError.message)
-      return
-    }
-
-    const { error: payError } = await supabase
-      .from('subscription_payments')
-      .update({ status: 'approved', reviewed_at: new Date().toISOString() })
-      .eq('id', p.id)
-
-    if (payError) {
-      setError(payError.message)
+    const { error: rpcError } = await supabase.rpc('approve_payment', { p_payment_id: p.id })
+    if (rpcError) {
+      setError(rpcError.message)
     } else {
-      setPayments((prev) =>
-        prev.map((x) => (x.id === p.id ? { ...x, status: 'approved' } : x))
-      )
-      setShops((prev) =>
-        prev.map((s) =>
-          s.id === p.shop_id
-            ? { ...s, plan: p.plan, plan_expires_at: base.toISOString() }
-            : s
-        )
-      )
+      await load()
     }
   }
 
   const rejectPayment = async (p: PaymentRow) => {
-    const { error: payError } = await supabase
-      .from('subscription_payments')
-      .update({ status: 'rejected', reviewed_at: new Date().toISOString() })
-      .eq('id', p.id)
-
-    if (payError) {
-      setError(payError.message)
+    const { error: rpcError } = await supabase.rpc('reject_payment', { p_payment_id: p.id })
+    if (rpcError) {
+      setError(rpcError.message)
     } else {
-      setPayments((prev) =>
-        prev.map((x) => (x.id === p.id ? { ...x, status: 'rejected' } : x))
-      )
+      await load()
     }
   }
 
