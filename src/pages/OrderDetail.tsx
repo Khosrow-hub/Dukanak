@@ -21,6 +21,7 @@ interface OrderItem {
   id: string
   order_id: string
   product_name_snapshot: string
+  variant_name_snapshot: string | null
   price_snapshot: number
   quantity: number
 }
@@ -85,6 +86,17 @@ export default function OrderDetail() {
 
   const updateStatus = async (status: string) => {
     if (!order) return
+
+    if (status === 'cancelled') {
+      const { error: rpcError } = await supabase.rpc('cancel_order', { p_order_id: order.id })
+      if (rpcError) {
+        setError(rpcError.message)
+        return
+      }
+      setOrder({ ...order, status })
+      return
+    }
+
     const { error: updateError } = await supabase
       .from('orders')
       .update({ status })
@@ -122,7 +134,7 @@ export default function OrderDetail() {
     return (
       <div className="max-w-3xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
         <div className="bg-red-50 text-red-600 p-3 rounded-xl mb-4 text-sm">{error || 'Order not found'}</div>
-        <Link to="/dashboard" className="text-sm text-lime-soft font-bold">
+        <Link to="/app/dashboard" className="text-sm text-lime-soft font-bold">
           {t('back')}
         </Link>
       </div>
@@ -132,7 +144,7 @@ export default function OrderDetail() {
   return (
     <div className="max-w-3xl mx-auto" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="flex items-center justify-between mb-4">
-        <Link to="/dashboard" className="text-sm text-lime-soft font-bold">
+        <Link to="/app/dashboard" className="text-sm text-lime-soft font-bold">
           {t('back')}
         </Link>
         <p className="text-xs opacity-60">
@@ -166,7 +178,7 @@ export default function OrderDetail() {
           onClick={handleCopyPhone}
           className="text-xs bg-slate-mid/10 rounded-lg px-3 py-1.5"
         >
-          {copied ? t('copied') : t('copy_link')}
+          {copied ? t('copied') : t('copy_phone')}
         </button>
       </div>
 
@@ -192,7 +204,9 @@ export default function OrderDetail() {
           {items.map((it) => (
             <div key={it.id} className="flex justify-between text-sm">
               <span>
-                {it.product_name_snapshot} x{it.quantity}
+                {it.product_name_snapshot}
+                {it.variant_name_snapshot ? ` (${it.variant_name_snapshot})` : ''}
+                {' '}x{it.quantity}
               </span>
               <span>{it.price_snapshot * it.quantity} {t('afn')}</span>
             </div>

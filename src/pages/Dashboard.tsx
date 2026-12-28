@@ -108,6 +108,19 @@ export default function Dashboard() {
   }, [shop])
 
   const updateStatus = async (orderId: string, status: string) => {
+    if (status === 'cancelled') {
+      const { error: rpcError } = await supabase.rpc('cancel_order', { p_order_id: orderId })
+      if (rpcError) {
+        setError(rpcError.message)
+        return
+      }
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, status } : o))
+      )
+      load()
+      return
+    }
+
     const { error: updateError } = await supabase
       .from('orders')
       .update({ status })
