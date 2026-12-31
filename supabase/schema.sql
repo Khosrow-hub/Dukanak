@@ -92,7 +92,18 @@ create table public.subscription_payments (
   reference text not null,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   created_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  reviewed_at timestamp with time zone
+  reviewed_at timestamp with time zone,
+  reviewed_by uuid references auth.users(id) on delete set null
+);
+
+create table public.audit_logs (
+  id uuid default uuid_generate_v4() primary key,
+  actor_id uuid references auth.users(id) on delete set null,
+  action text not null,
+  target_type text not null,
+  target_id uuid,
+  details jsonb,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
 -- =========================================================
@@ -108,9 +119,28 @@ create index idx_orders_shop_status on public.orders(shop_id, status);
 create index idx_order_items_order on public.order_items(order_id);
 create index idx_payments_shop on public.subscription_payments(shop_id);
 create index idx_payments_status on public.subscription_payments(status);
+create index idx_audit_logs_created on public.audit_logs(created_at desc);
+create index idx_audit_logs_target on public.audit_logs(target_type, target_id);
 
 -- =========================================================
--- 3. ROW LEVEL SECURITY
+-- 3. VIEWS
+-- =========================================================
+
+create or replace view public.public_shops as
+select
+  id,
+  slug,
+  shop_name,
+  shop_name_local,
+  description,
+  city,
+  whatsapp_number,
+  wallet_number,
+  is_suspended
+from public.shops;
+
+-- =========================================================
+-- 4. ROW LEVEL SECURITY
 -- =========================================================
 
 alter table public.shops enable row level security;
@@ -121,9 +151,10 @@ alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 alter table public.platform_admins enable row level security;
 alter table public.subscription_payments enable row level security;
+alter table public.audit_logs enable row level security;
 
 -- =========================================================
--- 4. HELPER FUNCTIONS
+-- 5. HELPER FUNCTIONS
 -- =========================================================
 
 create or replace function public.is_platform_admin()
@@ -155,13 +186,13 @@ $$;
 grant execute on function public.is_shop_owner(uuid) to authenticated;
 
 -- =========================================================
--- 5. POLICIES
+-- 6. POLICIES
 -- =========================================================
 
 -- SHOPS
-create policy "Public can view shops"
+create policy "Sellers and admins can view shops"
 on public.shops for select
-using (true);
+using (auth.uid() = owner_id or public.is_platform_admin());
 
 create policy "Sellers can insert own shop"
 on public.shops for insert
@@ -171,12 +202,12 @@ create policy "Sellers can update own shop"
 on public.shops for update
 using (auth.uid() = owner_id);
 
--- PRODUCTS
+-- PRODUCTS (read via public_shops to avoid recursion with shops RLS)
 create policy "Public can view products"
 on public.products for select
 using (
   exists (
-    select 1 from public.shops s
+    select 1 from public.public_shops s
     where s.id = shop_id and s.is_suspended = false
   )
 );
@@ -196,7 +227,12 @@ using (public.is_shop_owner(shop_id));
 -- CATEGORIES
 create policy "Public can view categories"
 on public.categories for select
-using (true);
+using (
+  exists (
+    select 1 from public.public_shops s
+    where s.id = shop_id and s.is_suspended = false
+  )
+);
 
 create policy "Sellers can insert own categories"
 on public.categories for insert
@@ -216,7 +252,7 @@ on public.product_variants for select
 using (
   exists (
     select 1 from public.products p
-    join public.shops s on s.id = p.shop_id
+    join public.public_shops s on s.id = p.shop_id
     where p.id = product_id and s.is_suspended = false
   )
 );
@@ -248,7 +284,7 @@ using (
   )
 );
 
--- ORDERS (insert only via create_order, which is security definer)
+-- ORDERS
 create policy "Sellers can view own orders"
 on public.orders for select
 using (public.is_shop_owner(shop_id));
@@ -289,14 +325,20 @@ create policy "Admins can update payments"
 on public.subscription_payments for update
 using (public.is_platform_admin());
 
+-- AUDIT LOGS
+create policy "Admins can view audit logs"
+on public.audit_logs for select
+using (public.is_platform_admin());
+
 -- =========================================================
--- 6. GRANTS
+-- 7. GRANTS
 -- =========================================================
 
 grant usage on schema public to anon, authenticated;
 
+grant select on public.public_shops to anon, authenticated;
+
 grant select, insert, update, delete on table public.shops to authenticated;
-grant select on table public.shops to anon;
 
 grant select, insert, update, delete on table public.products to authenticated;
 grant select on table public.products to anon;
@@ -317,10 +359,13 @@ grant select, insert, update, delete on table public.platform_admins to authenti
 
 grant select, insert, update on table public.subscription_payments to authenticated;
 
+grant select on table public.audit_logs to authenticated;
+
 -- =========================================================
--- 7. TRIGGER: PRODUCT LIMIT
+-- 8. TRIGGERS
 -- =========================================================
 
+-- Product limit by plan
 create or replace function public.enforce_product_limit()
 returns trigger
 language plpgsql
@@ -369,8 +414,29 @@ create trigger enforce_product_limit_trigger
 before insert on public.products
 for each row execute function public.enforce_product_limit();
 
+-- Cancelled order guard
+create or replace function public.guard_cancelled_order()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if old.status = 'cancelled' and new.status <> 'cancelled' then
+    raise exception 'A cancelled order cannot be changed back.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists guard_cancelled_order_trigger on public.orders;
+
+create trigger guard_cancelled_order_trigger
+before update on public.orders
+for each row execute function public.guard_cancelled_order();
+
 -- =========================================================
--- 8. create_order (variant aware, server price, stock check)
+-- 9. FUNCTIONS
 -- =========================================================
 
 create or replace function public.create_order(
@@ -395,11 +461,15 @@ declare
   v_product_id uuid;
   v_variant_id uuid;
   v_qty int;
+  v_total_qty int := 0;
+  v_line_count int;
   v_db_product record;
   v_db_variant record;
   v_suspended boolean;
   v_price numeric;
   v_variant_name text;
+  v_recent_count int;
+  v_clean_phone text;
 begin
   select is_suspended into v_suspended from public.shops where id = p_shop_id;
   if v_suspended is null then
@@ -416,13 +486,46 @@ begin
   if p_buyer_name is null or length(trim(p_buyer_name)) = 0 then
     raise exception 'Buyer name is required';
   end if;
+  if length(trim(p_buyer_name)) > 100 then
+    raise exception 'Buyer name is too long';
+  end if;
 
   if p_buyer_phone is null or length(trim(p_buyer_phone)) = 0 then
     raise exception 'Buyer phone is required';
   end if;
+  if length(trim(p_buyer_phone)) > 30 then
+    raise exception 'Buyer phone is too long';
+  end if;
+
+  if length(coalesce(p_city, '')) > 100 then
+    raise exception 'City is too long';
+  end if;
+  if length(coalesce(p_address, '')) > 500 then
+    raise exception 'Address is too long';
+  end if;
+  if length(coalesce(p_notes, '')) > 1000 then
+    raise exception 'Notes are too long';
+  end if;
 
   if p_items is null or jsonb_array_length(p_items) = 0 then
     raise exception 'Order has no items';
+  end if;
+
+  v_line_count := jsonb_array_length(p_items);
+  if v_line_count > 30 then
+    raise exception 'Too many different items in one order';
+  end if;
+
+  v_clean_phone := regexp_replace(trim(p_buyer_phone), '[^0-9]', '', 'g');
+
+  select count(*) into v_recent_count
+    from public.orders
+    where shop_id = p_shop_id
+      and regexp_replace(buyer_phone, '[^0-9]', '', 'g') = v_clean_phone
+      and created_at > now() - interval '1 hour';
+
+  if v_recent_count >= 10 then
+    raise exception 'Too many orders from this phone in the last hour. Please contact the shop on WhatsApp.';
   end if;
 
   insert into public.orders (
@@ -448,6 +551,14 @@ begin
 
     if v_qty is null or v_qty <= 0 then
       raise exception 'Invalid quantity';
+    end if;
+    if v_qty > 999 then
+      raise exception 'Quantity too large';
+    end if;
+
+    v_total_qty := v_total_qty + v_qty;
+    if v_total_qty > 50 then
+      raise exception 'Too many items in one order';
     end if;
 
     select id, name, price_afn, stock_quantity, shop_id
@@ -527,8 +638,213 @@ $$;
 
 grant execute on function public.create_order(uuid, text, text, text, text, text, text, jsonb) to anon, authenticated;
 
+create or replace function public.cancel_order(p_order_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order record;
+  v_item record;
+begin
+  select o.id, o.shop_id, o.status, s.owner_id
+    into v_order
+    from public.orders o
+    join public.shops s on s.id = o.shop_id
+    where o.id = p_order_id;
+
+  if not found then
+    raise exception 'Order not found';
+  end if;
+
+  if v_order.owner_id <> auth.uid() then
+    raise exception 'Not allowed';
+  end if;
+
+  if v_order.status = 'cancelled' then
+    return;
+  end if;
+
+  for v_item in
+    select product_id, variant_id, quantity
+      from public.order_items
+      where order_id = p_order_id
+  loop
+    if v_item.variant_id is not null then
+      update public.product_variants
+        set stock_quantity = stock_quantity + v_item.quantity
+        where id = v_item.variant_id;
+    elsif v_item.product_id is not null then
+      update public.products
+        set stock_quantity = stock_quantity + v_item.quantity,
+            in_stock = (stock_quantity + v_item.quantity) > 0
+        where id = v_item.product_id;
+    end if;
+  end loop;
+
+  update public.orders
+    set status = 'cancelled'
+    where id = p_order_id;
+end;
+$$;
+
+grant execute on function public.cancel_order(uuid) to authenticated;
+
+create or replace function public.approve_payment(p_payment_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_payment record;
+  v_shop record;
+  v_base timestamp with time zone;
+begin
+  if not public.is_platform_admin() then
+    raise exception 'Not allowed';
+  end if;
+
+  select * into v_payment
+    from public.subscription_payments
+    where id = p_payment_id
+    for update;
+
+  if not found then
+    raise exception 'Payment not found';
+  end if;
+
+  if v_payment.status <> 'pending' then
+    raise exception 'Payment already reviewed';
+  end if;
+
+  select * into v_shop
+    from public.shops
+    where id = v_payment.shop_id
+    for update;
+
+  if not found then
+    raise exception 'Shop not found';
+  end if;
+
+  if v_shop.plan_expires_at is not null and v_shop.plan_expires_at > now() then
+    v_base := v_shop.plan_expires_at;
+  else
+    v_base := now();
+  end if;
+
+  update public.shops
+    set plan = v_payment.plan,
+        plan_expires_at = v_base + interval '1 month'
+    where id = v_payment.shop_id;
+
+  update public.subscription_payments
+    set status = 'approved',
+        reviewed_at = now(),
+        reviewed_by = auth.uid()
+    where id = p_payment_id;
+
+  insert into public.audit_logs (actor_id, action, target_type, target_id, details)
+  values (
+    auth.uid(),
+    'approve_payment',
+    'subscription_payment',
+    p_payment_id,
+    jsonb_build_object(
+      'shop_id', v_payment.shop_id,
+      'plan', v_payment.plan,
+      'amount', v_payment.amount
+    )
+  );
+end;
+$$;
+
+grant execute on function public.approve_payment(uuid) to authenticated;
+
+create or replace function public.reject_payment(p_payment_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_payment record;
+begin
+  if not public.is_platform_admin() then
+    raise exception 'Not allowed';
+  end if;
+
+  select * into v_payment
+    from public.subscription_payments
+    where id = p_payment_id
+    for update;
+
+  if not found then
+    raise exception 'Payment not found';
+  end if;
+
+  if v_payment.status <> 'pending' then
+    raise exception 'Payment already reviewed';
+  end if;
+
+  update public.subscription_payments
+    set status = 'rejected',
+        reviewed_at = now(),
+        reviewed_by = auth.uid()
+    where id = p_payment_id;
+
+  insert into public.audit_logs (actor_id, action, target_type, target_id, details)
+  values (
+    auth.uid(),
+    'reject_payment',
+    'subscription_payment',
+    p_payment_id,
+    jsonb_build_object(
+      'shop_id', v_payment.shop_id,
+      'plan', v_payment.plan,
+      'amount', v_payment.amount
+    )
+  );
+end;
+$$;
+
+grant execute on function public.reject_payment(uuid) to authenticated;
+
+create or replace function public.set_shop_suspended(p_shop_id uuid, p_suspended boolean)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_platform_admin() then
+    raise exception 'Not allowed';
+  end if;
+
+  update public.shops
+    set is_suspended = p_suspended
+    where id = p_shop_id;
+
+  if not found then
+    raise exception 'Shop not found';
+  end if;
+
+  insert into public.audit_logs (actor_id, action, target_type, target_id, details)
+  values (
+    auth.uid(),
+    case when p_suspended then 'suspend_shop' else 'reactivate_shop' end,
+    'shop',
+    p_shop_id,
+    jsonb_build_object('is_suspended', p_suspended)
+  );
+end;
+$$;
+
+grant execute on function public.set_shop_suspended(uuid, boolean) to authenticated;
+
 -- =========================================================
--- 9. STORAGE
+-- 10. STORAGE
 -- =========================================================
 
 insert into storage.buckets (id, name, public)
