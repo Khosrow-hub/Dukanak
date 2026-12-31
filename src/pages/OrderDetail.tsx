@@ -26,6 +26,8 @@ interface OrderItem {
   quantity: number
 }
 
+const ALL_STATUSES = ['new', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled']
+
 export default function OrderDetail() {
   const { id } = useParams()
   const { t, i18n } = useTranslation()
@@ -119,6 +121,15 @@ export default function OrderDetail() {
     }
   }
 
+  const statusLabels: Record<string, string> = {
+    new: t('status_new'),
+    confirmed: t('status_confirmed'),
+    processing: t('status_processing'),
+    shipped: t('status_shipped'),
+    delivered: t('status_delivered'),
+    cancelled: t('status_cancelled')
+  }
+
   const isRtl = i18n.language !== 'en'
   const tile = 'bg-white dark:bg-ink-dark rounded-2xl border border-slate-mid/15 shadow-sm p-4'
 
@@ -167,10 +178,9 @@ export default function OrderDetail() {
             onChange={(e) => updateStatus(e.target.value)}
             className="text-xs border border-slate-mid/20 rounded-lg px-2 py-1 bg-white dark:bg-slate-mid"
           >
-            <option value="new">{t('status_new')}</option>
-            <option value="confirmed">{t('status_confirmed')}</option>
-            <option value="delivered">{t('status_delivered')}</option>
-            <option value="cancelled">{t('status_cancelled')}</option>
+            {ALL_STATUSES.map((s) => (
+              <option key={s} value={s}>{statusLabels[s]}</option>
+            ))}
           </select>
         </div>
 

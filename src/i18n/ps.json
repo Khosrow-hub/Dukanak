@@ -151,5 +151,7 @@
   "landing_see_title": "دوکانک په عمل کې وګورئ",
   "landing_see_text": "ډشبورډ به در وښایو او ستاسو لومړی دوکان به له تاسو سره جوړ کړو.",
   "landing_see_button": "په واټس اپ پیغام واستوئ",
-  "landing_start_free": "وړیا پیل کړئ"
+  "landing_start_free": "وړیا پیل کړئ",
+  "status_processing": "چمتو کېږي",
+"status_shipped": "لیږدول شوی"
 }

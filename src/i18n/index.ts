@@ -156,7 +156,9 @@ const en = {
   landing_see_title: 'See Dukanak at work',
   landing_see_text: 'We will show you the dashboard and set up your first shop with you.',
   landing_see_button: 'Message us on WhatsApp',
-  landing_start_free: 'Start free'
+  landing_start_free: 'Start free',
+  status_processing: 'Processing',
+status_shipped: 'Shipped'
 }
 
 const setDirection = (lng: string) => {

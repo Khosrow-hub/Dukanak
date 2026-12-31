@@ -33,6 +33,7 @@ interface LowStockProduct {
 }
 
 const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
+const ALL_STATUSES = ['new', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled']
 
 type RangeKey = 'today' | '7d' | '30d' | 'all'
 
@@ -229,7 +230,7 @@ export default function Dashboard() {
     .reduce((sum, o) => sum + Number(o.total), 0)
 
   const pendingTotal = filteredOrders
-    .filter((o) => o.status === 'confirmed')
+    .filter((o) => ['confirmed', 'processing', 'shipped'].includes(o.status))
     .reduce((sum, o) => sum + Number(o.total), 0)
 
   const newCount = filteredOrders.filter((o) => o.status === 'new').length
@@ -241,12 +242,10 @@ export default function Dashboard() {
     ? Math.round(filteredOrders.reduce((s, o) => s + Number(o.total), 0) / filteredOrders.length)
     : 0
 
-  const statusCounts = {
-    new: filteredOrders.filter((o) => o.status === 'new').length,
-    confirmed: filteredOrders.filter((o) => o.status === 'confirmed').length,
-    delivered: filteredOrders.filter((o) => o.status === 'delivered').length,
-    cancelled: filteredOrders.filter((o) => o.status === 'cancelled').length
-  }
+  const statusCounts: Record<string, number> = {}
+  ALL_STATUSES.forEach((s) => {
+    statusCounts[s] = filteredOrders.filter((o) => o.status === s).length
+  })
 
   const last7Days = Array.from({ length: 7 }).map((_, i) => {
     const d = new Date()
@@ -276,6 +275,8 @@ export default function Dashboard() {
   const statusColors: Record<string, string> = {
     new: 'bg-lime-soft',
     confirmed: 'bg-slate-mid/60',
+    processing: 'bg-lime-soft/70',
+    shipped: 'bg-lime-soft/40',
     delivered: 'bg-lime-soft',
     cancelled: 'bg-red-400'
   }
@@ -283,6 +284,8 @@ export default function Dashboard() {
   const statusLabels: Record<string, string> = {
     new: t('status_new'),
     confirmed: t('status_confirmed'),
+    processing: t('status_processing'),
+    shipped: t('status_shipped'),
     delivered: t('status_delivered'),
     cancelled: t('status_cancelled')
   }
@@ -402,17 +405,19 @@ export default function Dashboard() {
 
         <div className={tile}>
           <p className="text-sm font-bold mb-3">{t('order_status')}</p>
-          <div className="flex flex-col gap-2.5">
-            {Object.entries(statusCounts).map(([status, count]) => (
+          <div className="flex flex-col gap-2">
+            {ALL_STATUSES.map((status) => (
               <div key={status} className="flex items-center gap-2">
-                <span className="text-xs w-20 opacity-80">{statusLabels[status]}</span>
+                <span className="text-xs w-24 opacity-80">{statusLabels[status]}</span>
                 <div className="flex-1 bg-slate-mid/10 rounded-full h-2.5 overflow-hidden">
                   <div
                     className={`h-full rounded-full ${statusColors[status]}`}
-                    style={{ width: `${filteredOrders.length ? (count / filteredOrders.length) * 100 : 0}%` }}
+                    style={{
+                      width: `${filteredOrders.length ? (statusCounts[status] / filteredOrders.length) * 100 : 0}%`
+                    }}
                   />
                 </div>
-                <span className="text-xs w-5 text-end font-medium">{count}</span>
+                <span className="text-xs w-5 text-end font-medium">{statusCounts[status]}</span>
               </div>
             ))}
           </div>
@@ -481,10 +486,9 @@ export default function Dashboard() {
                     onChange={(e) => updateStatus(o.id, e.target.value)}
                     className="text-xs border border-slate-mid/20 rounded-lg px-2 py-1 bg-white dark:bg-slate-mid"
                   >
-                    <option value="new">{t('status_new')}</option>
-                    <option value="confirmed">{t('status_confirmed')}</option>
-                    <option value="delivered">{t('status_delivered')}</option>
-                    <option value="cancelled">{t('status_cancelled')}</option>
+                    {ALL_STATUSES.map((s) => (
+                      <option key={s} value={s}>{statusLabels[s]}</option>
+                    ))}
                   </select>
                 </div>
 

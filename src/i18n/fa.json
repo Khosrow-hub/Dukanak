@@ -151,5 +151,7 @@
   "landing_see_title": "دوکانک را در عمل ببینید",
   "landing_see_text": "داشبورد را به شما نشان می‌دهیم و دوکان اول شما را با هم راه‌اندازی می‌کنیم.",
   "landing_see_button": "در واتس‌اپ پیام بدهید",
-  "landing_start_free": "شروع رایگان"
+  "landing_start_free": "شروع رایگان",
+  "status_processing": "در حال آماده‌سازی",
+"status_shipped": "ارسال شده"
 }
