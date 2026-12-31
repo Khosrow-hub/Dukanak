@@ -32,12 +32,23 @@ interface Variant {
   stock_quantity: number
 }
 
+interface Movement {
+  id: string
+  product_id: string
+  variant_id: string | null
+  delta: number
+  reason: string
+  created_at: string
+}
+
 export default function Products() {
   const { shop } = useShopStore()
   const { t, i18n } = useTranslation()
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [variantsByProduct, setVariantsByProduct] = useState<Record<string, Variant[]>>({})
+  const [movements, setMovements] = useState<Movement[]>([])
+  const [historyProductId, setHistoryProductId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -107,6 +118,22 @@ export default function Products() {
     loadProducts()
     loadCategories()
   }, [shop])
+
+  const toggleHistory = async (productId: string) => {
+    if (historyProductId === productId) {
+      setHistoryProductId(null)
+      setMovements([])
+      return
+    }
+    setHistoryProductId(productId)
+    const { data } = await supabase
+      .from('inventory_movements')
+      .select('*')
+      .eq('product_id', productId)
+      .order('created_at', { ascending: false })
+      .limit(20)
+    setMovements(data || [])
+  }
 
   const resetForm = () => {
     setEditingId(null)
@@ -443,6 +470,12 @@ export default function Products() {
                       >
                         Variants
                       </button>
+                      <button
+                        onClick={() => toggleHistory(p.id)}
+                        className="text-xs text-slate-mid dark:text-lime-pale font-bold"
+                      >
+                        History
+                      </button>
                     </div>
                   </div>
 
@@ -494,6 +527,25 @@ export default function Products() {
                       >
                         Add variant
                       </button>
+                    </div>
+                  )}
+
+                  {historyProductId === p.id && (
+                    <div className="border-t border-slate-mid/10 pt-2 flex flex-col gap-1">
+                      <p className="text-xs font-bold mb-1">Stock history</p>
+                      {movements.length === 0 ? (
+                        <p className="text-xs opacity-60">No movements yet</p>
+                      ) : (
+                        movements.map((m) => (
+                          <div key={m.id} className="flex justify-between text-xs">
+                            <span className="opacity-60">{new Date(m.created_at).toLocaleString()}</span>
+                            <span className={m.delta > 0 ? 'text-lime-soft font-bold' : 'text-red-400 font-bold'}>
+                              {m.delta > 0 ? '+' : ''}{m.delta}
+                            </span>
+                            <span className="opacity-60">{m.reason}</span>
+                          </div>
+                        ))
+                      )}
                     </div>
                   )}
                 </div>
