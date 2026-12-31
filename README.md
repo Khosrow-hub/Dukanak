@@ -1,3 +1,6 @@
+Here is the full README in one block. Click the copy button on the code block and paste the whole thing into `README.md` in your project root.
+
+```markdown
 # Dukanak
 
 A WhatsApp-ready mini webshop for Afghan home businesses.
@@ -75,6 +78,8 @@ Platform:
 ---
 
 ## Project structure
+
+```
 dukanak/
 ├── index.html
 ├── package.json
@@ -83,45 +88,46 @@ dukanak/
 ├── vercel.json
 ├── .env.example
 ├── supabase/
-│ └── schema.sql
+│   └── schema.sql
 └── src/
-├── main.tsx
-├── App.tsx
-├── index.css
-├── vite-env.d.ts
-├── components/
-│ ├── LanguageToggle.tsx
-│ └── ui/
-│ ├── Button.tsx
-│ ├── Input.tsx
-│ └── Card.tsx
-├── i18n/
-│ ├── index.ts
-│ ├── fa.json
-│ └── ps.json
-├── lib/
-│ └── supabase.ts
-├── store/
-│ ├── useShopStore.ts
-│ └── useCartStore.ts
-└── pages/
-├── Landing.tsx
-├── Login.tsx
-├── Register.tsx
-├── ForgotPassword.tsx
-├── ResetPassword.tsx
-├── ShopSettings.tsx
-├── Products.tsx
-├── Customers.tsx
-├── Dashboard.tsx
-├── OrderDetail.tsx
-├── Upgrade.tsx
-├── Admin.tsx
-├── Storefront.tsx
-├── ProductDetail.tsx
-├── Cart.tsx
-├── Checkout.tsx
-└── OrderConfirm.tsx
+    ├── main.tsx
+    ├── App.tsx
+    ├── index.css
+    ├── vite-env.d.ts
+    ├── components/
+    │   ├── LanguageToggle.tsx
+    │   └── ui/
+    │       ├── Button.tsx
+    │       ├── Input.tsx
+    │       └── Card.tsx
+    ├── i18n/
+    │   ├── index.ts
+    │   ├── fa.json
+    │   └── ps.json
+    ├── lib/
+    │   └── supabase.ts
+    ├── store/
+    │   ├── useShopStore.ts
+    │   └── useCartStore.ts
+    └── pages/
+        ├── Landing.tsx
+        ├── Login.tsx
+        ├── Register.tsx
+        ├── ForgotPassword.tsx
+        ├── ResetPassword.tsx
+        ├── ShopSettings.tsx
+        ├── Products.tsx
+        ├── Customers.tsx
+        ├── Dashboard.tsx
+        ├── OrderDetail.tsx
+        ├── Upgrade.tsx
+        ├── Admin.tsx
+        ├── Storefront.tsx
+        ├── ProductDetail.tsx
+        ├── Cart.tsx
+        ├── Checkout.tsx
+        └── OrderConfirm.tsx
+```
 
 ---
 
@@ -198,17 +204,21 @@ Prerequisites:
 - A Supabase project, free tier is enough
 
 Install:
+
+```
 git clone https://github.com/YOUR_USERNAME/dukanak.git
 cd dukanak
 npm install
+```
 
 Environment variables:
 
 Create `.env.local` in the project root next to `package.json`:
 
+```
 VITE_SUPABASE_URL=https://your-project-ref.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-or-publishable-key
-
+```
 
 Do not commit `.env.local`. Use `.env.example` as the template.
 
@@ -229,3 +239,37 @@ Register your account in the app, then in Supabase Authentication, Users copy yo
 insert into public.platform_admins (user_id)
 values ('YOUR-USER-ID-HERE')
 on conflict do nothing;
+```
+
+Refresh the app and the Admin button appears.
+
+Run:
+
+```
+npm run dev
+```
+
+Open `http://localhost:5173`.
+
+---
+
+## Deploy to Vercel
+
+1. Push the repo to GitHub.
+2. In Vercel, add new project, import the repo.
+3. Framework preset Vite, build `npm run build`, output `dist`.
+4. Add environment variables:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+5. Deploy.
+6. In Supabase Authentication, URL Configuration, set Site URL and Redirect URLs to your Vercel domain, including `https://your-url.vercel.app/**`.
+7. `vercel.json` already contains the SPA rewrite so refreshing any route works.
+
+---
+
+## Environment variable naming note
+
+This is a Vite project. Variables must start with `VITE_`. Do not use `NEXT_PUBLIC_` names; those are ignored by Vite and will produce a white screen with "Missing Supabase environment variables" in the console.
+
+---
+
