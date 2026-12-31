@@ -36,6 +36,13 @@ const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fr
 
 type RangeKey = 'today' | '7d' | '30d' | 'all'
 
+function localDateKey(d: Date) {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
 export default function Dashboard() {
   const { shop, effectivePlan } = useShopStore()
   const { t, i18n } = useTranslation()
@@ -151,7 +158,10 @@ export default function Dashboard() {
     ]
 
     const escape = (val: string) => {
-      const s = String(val ?? '').replace(/"/g, '""')
+      let s = String(val ?? '').replace(/"/g, '""')
+      if (/^[=+\-@]/.test(s)) {
+        s = "'" + s
+      }
       return `"${s}"`
     }
 
@@ -241,9 +251,9 @@ export default function Dashboard() {
   const last7Days = Array.from({ length: 7 }).map((_, i) => {
     const d = new Date()
     d.setDate(d.getDate() - (6 - i))
-    const key = d.toISOString().slice(0, 10)
+    const key = localDateKey(d)
     const total = filteredOrders
-      .filter((o) => o.created_at.slice(0, 10) === key)
+      .filter((o) => localDateKey(new Date(o.created_at)) === key)
       .reduce((sum, o) => sum + Number(o.total), 0)
     return { key, label: t(DAY_KEYS[d.getDay()]), total }
   })

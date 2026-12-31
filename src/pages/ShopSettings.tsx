@@ -113,8 +113,7 @@ export default function ShopSettings() {
       return
     }
 
-    const payload = {
-      owner_id: userData.user.id,
+    const basePayload = {
       slug: cleanSlug,
       shop_name: shopName.trim(),
       shop_name_local: shopNameLocal.trim(),
@@ -127,7 +126,7 @@ export default function ShopSettings() {
     if (shop) {
       const { error: updateError } = await supabase
         .from('shops')
-        .update(payload)
+        .update(basePayload)
         .eq('id', shop.id)
 
       if (updateError) {
@@ -142,7 +141,7 @@ export default function ShopSettings() {
     } else {
       const { error: insertError } = await supabase
         .from('shops')
-        .insert(payload)
+        .insert({ ...basePayload, owner_id: userData.user.id })
 
       if (insertError) {
         if (insertError.message.toLowerCase().includes('duplicate') || insertError.message.toLowerCase().includes('unique')) {

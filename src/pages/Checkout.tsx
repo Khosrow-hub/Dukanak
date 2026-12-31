@@ -58,6 +58,59 @@ export default function Checkout() {
     load()
   }, [slug])
 
+  const revalidateCart = async (): Promise<boolean> => {
+    const productIds = items.filter((i) => !i.variantId).map((i) => i.productId)
+    const variantIds = items.filter((i) => i.variantId).map((i) => i.variantId as string)
+
+    if (productIds.length > 0) {
+      const { data: products } = await supabase
+        .from('products')
+        .select('id, price_afn, stock_quantity, name')
+        .in('id', productIds)
+
+      for (const item of items.filter((i) => !i.variantId)) {
+        const db = (products || []).find((p) => p.id === item.productId)
+        if (!db) {
+          setError(`Product no longer available: ${item.name}`)
+          return false
+        }
+        if (db.stock_quantity < item.quantity) {
+          setError(`Not enough stock for ${db.name}. Only ${db.stock_quantity} left.`)
+          return false
+        }
+        if (Number(db.price_afn) !== item.price) {
+          setError(`Price changed for ${item.name}. Please refresh the cart.`)
+          return false
+        }
+      }
+    }
+
+    if (variantIds.length > 0) {
+      const { data: variants } = await supabase
+        .from('product_variants')
+        .select('id, price_afn, stock_quantity, name, product_id')
+        .in('id', variantIds)
+
+      for (const item of items.filter((i) => i.variantId)) {
+        const db = (variants || []).find((v) => v.id === item.variantId)
+        if (!db) {
+          setError(`Variant no longer available: ${item.variantName}`)
+          return false
+        }
+        if (db.stock_quantity < item.quantity) {
+          setError(`Not enough stock for ${db.name}. Only ${db.stock_quantity} left.`)
+          return false
+        }
+        if (Number(db.price_afn) !== item.price) {
+          setError(`Price changed for ${item.variantName || item.name}. Please refresh the cart.`)
+          return false
+        }
+      }
+    }
+
+    return true
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!shop) return
@@ -67,6 +120,12 @@ export default function Checkout() {
     }
     setSaving(true)
     setError('')
+
+    const ok = await revalidateCart()
+    if (!ok) {
+      setSaving(false)
+      return
+    }
 
     const payloadItems = items.map((i) => ({
       product_id: i.productId,
