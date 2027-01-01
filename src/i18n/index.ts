@@ -158,7 +158,10 @@ const en = {
   landing_see_button: 'Message us on WhatsApp',
   landing_start_free: 'Start free',
   status_processing: 'Processing',
-status_shipped: 'Shipped'
+status_shipped: 'Shipped',
+delivery_fee: 'Delivery fee',
+minimum_order: 'Minimum order',
+subtotal: 'Subtotal'
 }
 
 const setDirection = (lng: string) => {

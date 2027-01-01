@@ -35,6 +35,8 @@ export default function ShopSettings() {
   const [description, setDescription] = useState('')
   const [whatsappNumber, setWhatsappNumber] = useState('')
   const [walletNumber, setWalletNumber] = useState('')
+  const [deliveryFee, setDeliveryFee] = useState('0')
+  const [minimumOrder, setMinimumOrder] = useState('0')
   const [slug, setSlug] = useState('')
 
   useEffect(() => {
@@ -51,12 +53,15 @@ export default function ShopSettings() {
 
   useEffect(() => {
     if (shop) {
+      const s = shop as unknown as Record<string, unknown>
       setShopName(shop.shop_name || '')
       setShopNameLocal(shop.shop_name_local || '')
       setCity(shop.city || '')
       setDescription(shop.description || '')
       setWhatsappNumber(shop.whatsapp_number || '')
       setWalletNumber(shop.wallet_number || '')
+      setDeliveryFee(String(s.delivery_fee ?? 0))
+      setMinimumOrder(String(s.minimum_order ?? 0))
       setSlug(shop.slug || '')
     }
   }, [shop])
@@ -120,7 +125,9 @@ export default function ShopSettings() {
       description: description.trim() || null,
       city: city.trim(),
       whatsapp_number: whatsappNumber.trim(),
-      wallet_number: walletNumber.trim() || null
+      wallet_number: walletNumber.trim() || null,
+      delivery_fee: Number(deliveryFee) || 0,
+      minimum_order: Number(minimumOrder) || 0
     }
 
     if (shop) {
@@ -210,6 +217,20 @@ export default function ShopSettings() {
               label={t('wallet_number')}
               value={walletNumber}
               onChange={(e) => setWalletNumber(e.target.value)}
+            />
+            <Input
+              label={t('delivery_fee')}
+              type="number"
+              min="0"
+              value={deliveryFee}
+              onChange={(e) => setDeliveryFee(e.target.value)}
+            />
+            <Input
+              label={t('minimum_order')}
+              type="number"
+              min="0"
+              value={minimumOrder}
+              onChange={(e) => setMinimumOrder(e.target.value)}
             />
           </div>
 

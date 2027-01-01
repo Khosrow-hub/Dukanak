@@ -15,6 +15,8 @@ interface Shop {
   whatsapp_number: string
   wallet_number: string | null
   is_suspended: boolean
+  delivery_fee: number
+  minimum_order: number
 }
 
 interface Variant {
@@ -185,45 +187,53 @@ export default function Storefront() {
         {shop.description && (
           <p className="text-sm opacity-80 mb-2">{shop.description}</p>
         )}
-        <p className="text-sm opacity-60 mb-4">{t('city')}: {shop.city}</p>
+        <p className="text-sm opacity-60">{t('city')}: {shop.city}</p>
+        {shop.delivery_fee > 0 && (
+          <p className="text-sm opacity-60">{t('delivery_fee')}: {shop.delivery_fee} {t('afn')}</p>
+        )}
+        {shop.minimum_order > 0 && (
+          <p className="text-sm opacity-60">{t('minimum_order')}: {shop.minimum_order} {t('afn')}</p>
+        )}
 
-        {products.length > 0 && (
-          <div className="mb-4 flex flex-col gap-2">
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('search_products')}
-              className="w-full px-3 py-2 rounded-xl border border-slate-mid/20 bg-white dark:bg-ink-dark text-sm"
-            />
-            {categories.length > 0 && (
-              <div className="flex gap-2 flex-wrap">
-                <button
-                  onClick={() => setActiveCategory(null)}
-                  className={`text-xs px-2.5 py-1 rounded-full border ${
-                    activeCategory === null
-                      ? 'bg-lime-soft text-ink-dark font-bold border-lime-soft'
-                      : 'border-slate-mid/20'
-                  }`}
-                >
-                  {t('all_categories')}
-                </button>
-                {categories.map((c) => (
+        <div className="mb-4 mt-3">
+          {products.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('search_products')}
+                className="w-full px-3 py-2 rounded-xl border border-slate-mid/20 bg-white dark:bg-ink-dark text-sm"
+              />
+              {categories.length > 0 && (
+                <div className="flex gap-2 flex-wrap">
                   <button
-                    key={c}
-                    onClick={() => setActiveCategory(c)}
+                    onClick={() => setActiveCategory(null)}
                     className={`text-xs px-2.5 py-1 rounded-full border ${
-                      activeCategory === c
+                      activeCategory === null
                         ? 'bg-lime-soft text-ink-dark font-bold border-lime-soft'
                         : 'border-slate-mid/20'
                     }`}
                   >
-                    {c}
+                    {t('all_categories')}
                   </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+                  {categories.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => setActiveCategory(c)}
+                      className={`text-xs px-2.5 py-1 rounded-full border ${
+                        activeCategory === c
+                          ? 'bg-lime-soft text-ink-dark font-bold border-lime-soft'
+                          : 'border-slate-mid/20'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         <h2 className="text-lg font-bold mb-3">{t('products')}</h2>
 

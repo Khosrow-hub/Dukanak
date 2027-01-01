@@ -13,6 +13,8 @@ interface Shop {
   shop_name_local: string
   whatsapp_number: string
   wallet_number: string | null
+  delivery_fee: number
+  minimum_order: number
 }
 
 export default function Checkout() {
@@ -111,11 +113,20 @@ export default function Checkout() {
     return true
   }
 
+  const subtotal = totalPrice()
+  const deliveryFee = shop?.delivery_fee || 0
+  const grandTotal = subtotal + deliveryFee
+  const belowMinimum = !!shop && shop.minimum_order > 0 && subtotal < shop.minimum_order
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!shop) return
     if (items.length === 0) {
       setError(t('empty_cart'))
+      return
+    }
+    if (belowMinimum) {
+      setError(`Minimum order is ${shop.minimum_order} ${t('afn')}`)
       return
     }
     setSaving(true)
@@ -183,7 +194,9 @@ export default function Checkout() {
       `${t('products')}:`,
       ...lines,
       '',
-      `${t('total')}: ${totalPrice()} ${t('afn')}`
+      `${t('subtotal')}: ${subtotal} AFN`,
+      deliveryFee > 0 ? `${t('delivery_fee')}: ${deliveryFee} AFN` : '',
+      `${t('total')}: ${grandTotal} AFN`
     ]
       .filter(Boolean)
       .join('\n')
@@ -217,6 +230,12 @@ export default function Checkout() {
           <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>
         )}
 
+        {belowMinimum && (
+          <div className="bg-slate-mid/20 text-slate-mid dark:text-lime-pale p-3 rounded-lg mb-4 text-sm">
+            {t('minimum_order')}: {shop.minimum_order} {t('afn')}
+          </div>
+        )}
+
         <div className={card}>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <Input label={t('name')} value={buyerName} onChange={(e) => setBuyerName(e.target.value)} required />
@@ -247,12 +266,24 @@ export default function Checkout() {
               </label>
             </div>
 
-            <div className="flex justify-between items-center border-t border-slate-mid/10 pt-3">
-              <p className="font-bold">{t('total')}</p>
-              <p className="font-bold">{totalPrice()} {t('afn')}</p>
+            <div className="border-t border-slate-mid/10 pt-3 flex flex-col gap-1 text-sm">
+              <div className="flex justify-between">
+                <span className="opacity-70">{t('subtotal')}</span>
+                <span>{subtotal} {t('afn')}</span>
+              </div>
+              {deliveryFee > 0 && (
+                <div className="flex justify-between">
+                  <span className="opacity-70">{t('delivery_fee')}</span>
+                  <span>{deliveryFee} {t('afn')}</span>
+                </div>
+              )}
+              <div className="flex justify-between font-bold">
+                <span>{t('total')}</span>
+                <span>{grandTotal} {t('afn')}</span>
+              </div>
             </div>
 
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving || belowMinimum}>
               {saving ? t('placing_order') : t('place_order')}
             </Button>
           </form>

@@ -153,5 +153,8 @@
   "landing_see_button": "په واټس اپ پیغام واستوئ",
   "landing_start_free": "وړیا پیل کړئ",
   "status_processing": "چمتو کېږي",
-"status_shipped": "لیږدول شوی"
+"status_shipped": "لیږدول شوی",
+"delivery_fee": "د رسولو فیس",
+"minimum_order": "لږ تر لږه امر",
+"subtotal": "د توکو ټول"
 }

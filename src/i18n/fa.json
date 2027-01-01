@@ -153,5 +153,8 @@
   "landing_see_button": "در واتس‌اپ پیام بدهید",
   "landing_start_free": "شروع رایگان",
   "status_processing": "در حال آماده‌سازی",
-"status_shipped": "ارسال شده"
+"status_shipped": "ارسال شده",
+"delivery_fee": "هزینه ارسال",
+"minimum_order": "حداقل سفارش",
+"subtotal": "جمع اجناس"
 }
