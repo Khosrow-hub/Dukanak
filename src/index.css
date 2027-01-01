@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -6,5 +5,19 @@
 @layer base {
   body {
     @apply bg-lime-pale text-slate-mid dark:bg-slate-mid dark:text-lime-pale;
+  }
+}
+
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .print-only {
+    display: block !important;
   }
 }
