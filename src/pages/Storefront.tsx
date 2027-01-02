@@ -17,6 +17,8 @@ interface Shop {
   is_suspended: boolean
   delivery_fee: number
   minimum_order: number
+  logo_url: string | null
+  brand_color: string
 }
 
 interface Variant {
@@ -167,13 +169,21 @@ export default function Storefront() {
   }
 
   const count = totalItems()
+  const brand = shop.brand_color || '#B7D894'
 
   return (
     <div className="min-h-screen bg-lime-pale dark:bg-slate-mid">
       <div className="max-w-md mx-auto p-4">
-        <div className="flex justify-between items-center mb-4">
-          <h1 className="text-xl font-bold">{shop.shop_name_local || shop.shop_name}</h1>
-          <div className="flex items-center gap-2">
+        <div className="flex justify-between items-center mb-4 gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            {shop.logo_url && (
+              <img src={shop.logo_url} alt="Logo" className="w-10 h-10 rounded-xl object-cover" />
+            )}
+            <h1 className="text-xl font-bold truncate" style={{ color: brand }}>
+              {shop.shop_name_local || shop.shop_name}
+            </h1>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
             <LanguageToggle />
             <Link
               to={`/shop/${shop.slug}/cart`}
@@ -208,11 +218,12 @@ export default function Storefront() {
                 <div className="flex gap-2 flex-wrap">
                   <button
                     onClick={() => setActiveCategory(null)}
-                    className={`text-xs px-2.5 py-1 rounded-full border ${
+                    className="text-xs px-2.5 py-1 rounded-full border"
+                    style={
                       activeCategory === null
-                        ? 'bg-lime-soft text-ink-dark font-bold border-lime-soft'
-                        : 'border-slate-mid/20'
-                    }`}
+                        ? { backgroundColor: brand, color: '#202734', borderColor: brand, fontWeight: 'bold' }
+                        : { borderColor: 'rgba(54,65,90,0.3)' }
+                    }
                   >
                     {t('all_categories')}
                   </button>
@@ -220,11 +231,12 @@ export default function Storefront() {
                     <button
                       key={c}
                       onClick={() => setActiveCategory(c)}
-                      className={`text-xs px-2.5 py-1 rounded-full border ${
+                      className="text-xs px-2.5 py-1 rounded-full border"
+                      style={
                         activeCategory === c
-                          ? 'bg-lime-soft text-ink-dark font-bold border-lime-soft'
-                          : 'border-slate-mid/20'
-                      }`}
+                          ? { backgroundColor: brand, color: '#202734', borderColor: brand, fontWeight: 'bold' }
+                          : { borderColor: 'rgba(54,65,90,0.3)' }
+                      }
                     >
                       {c}
                     </button>
@@ -300,7 +312,8 @@ export default function Storefront() {
                           imageUrl: p.image_url
                         })
                       }}
-                      className="w-full text-xs bg-lime-soft text-ink-dark rounded py-1 font-bold disabled:opacity-40 mt-auto"
+                      className="w-full text-xs rounded py-1 font-bold disabled:opacity-40 mt-auto"
+                      style={{ backgroundColor: brand, color: '#202734' }}
                     >
                       {t('add_to_cart')}
                     </button>

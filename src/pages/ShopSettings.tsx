@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import imageCompression from 'browser-image-compression'
 import { supabase } from '../lib/supabase'
 import { useShopStore } from '../store/useShopStore'
 import { Input } from '../components/ui/Input'
@@ -20,6 +21,8 @@ function randomSlug(name: string) {
   return `${base}-${suffix}`
 }
 
+const BRAND_COLORS = ['#B7D894', '#E0F8C7', '#F2C94C', '#F2994A', '#EB5757', '#2D9CDB', '#9B51E0', '#36415A']
+
 export default function ShopSettings() {
   const navigate = useNavigate()
   const { t, i18n } = useTranslation()
@@ -38,6 +41,9 @@ export default function ShopSettings() {
   const [deliveryFee, setDeliveryFee] = useState('0')
   const [minimumOrder, setMinimumOrder] = useState('0')
   const [slug, setSlug] = useState('')
+  const [logoUrl, setLogoUrl] = useState('')
+  const [brandColor, setBrandColor] = useState('#B7D894')
+  const [logoFile, setLogoFile] = useState<File | null>(null)
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -63,6 +69,8 @@ export default function ShopSettings() {
       setDeliveryFee(String(s.delivery_fee ?? 0))
       setMinimumOrder(String(s.minimum_order ?? 0))
       setSlug(shop.slug || '')
+      setLogoUrl(String(s.logo_url ?? ''))
+      setBrandColor(String(s.brand_color ?? '#B7D894'))
     }
   }, [shop])
 
@@ -118,6 +126,32 @@ export default function ShopSettings() {
       return
     }
 
+    let newLogoUrl = logoUrl
+
+    if (logoFile && shop) {
+      const compressed = await imageCompression(logoFile, {
+        maxSizeMB: 0.1,
+        maxWidthOrHeight: 300,
+        useWebWorker: true
+      })
+      const filePath = `${shop.id}/logo-${Date.now()}.jpg`
+      const { error: uploadError } = await supabase.storage
+        .from('shop_logos')
+        .upload(filePath, compressed)
+
+      if (uploadError) {
+        setError(uploadError.message)
+        setLoading(false)
+        return
+      }
+      const { data: urlData } = supabase.storage
+        .from('shop_logos')
+        .getPublicUrl(filePath)
+      newLogoUrl = urlData.publicUrl
+      setLogoUrl(newLogoUrl)
+      setLogoFile(null)
+    }
+
     const basePayload = {
       slug: cleanSlug,
       shop_name: shopName.trim(),
@@ -127,7 +161,9 @@ export default function ShopSettings() {
       whatsapp_number: whatsappNumber.trim(),
       wallet_number: walletNumber.trim() || null,
       delivery_fee: Number(deliveryFee) || 0,
-      minimum_order: Number(minimumOrder) || 0
+      minimum_order: Number(minimumOrder) || 0,
+      logo_url: newLogoUrl || null,
+      brand_color: brandColor
     }
 
     if (shop) {
@@ -239,6 +275,42 @@ export default function ShopSettings() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
+
+          <div className="border border-slate-mid/15 rounded-xl p-3 flex flex-col gap-3">
+            <p className="text-sm font-bold">Branding</p>
+
+            <div className="flex items-center gap-3">
+              {logoUrl && (
+                <img src={logoUrl} alt="Logo" className="w-14 h-14 rounded-xl object-cover border border-slate-mid/15" />
+              )}
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-medium opacity-70">Logo</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setLogoFile(e.target.files?.[0] || null)}
+                  className="text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-medium opacity-70">Brand color</label>
+              <div className="flex flex-wrap gap-2">
+                {BRAND_COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setBrandColor(c)}
+                    className={`w-8 h-8 rounded-full border-2 ${
+                      brandColor === c ? 'border-slate-mid dark:border-lime-pale' : 'border-transparent'
+                    }`}
+                    style={{ backgroundColor: c }}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
 
           <div className="border border-slate-mid/15 rounded-xl p-3 flex flex-col gap-2">
             <div className="flex items-end gap-2">
